@@ -33,7 +33,7 @@ class Consensus::SeedScenariosTest < ActiveSupport::TestCase
   private
 
   def evaluate(lead)
-    Account::MODULES.map do |name|
+    Layers::NAMES.map do |name|
       if lead.account.module_enabled?(name)
         Layers.for(name).call(lead)
       else

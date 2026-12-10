@@ -11,7 +11,7 @@ class LayerResult < ApplicationRecord
 
   enum :outcome, { pass: "pass", soft_flag: "soft_flag", hard_stop: "hard_stop" }, prefix: true
 
-  validates :layer, inclusion: { in: Account::MODULES }, uniqueness: { scope: :verification_run_id }
+  validates :layer, inclusion: { in: Layers::NAMES }, uniqueness: { scope: :verification_run_id }
   validates :outcome, presence: true, if: :completed?
   validates :outcome, absence: true, unless: :completed?
 end

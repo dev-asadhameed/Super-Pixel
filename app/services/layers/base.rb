@@ -17,7 +17,7 @@ module Layers
     end
 
     def layer
-      self.class.name.demodulize.underscore
+      Layers.name_of(self.class)
     end
 
     private

@@ -1,5 +1,5 @@
 class ProviderFixture < ApplicationRecord
-  validates :provider, inclusion: { in: Account::MODULES }
+  validates :provider, inclusion: { in: Layers::NAMES }
   validates :lead_ref, presence: true, uniqueness: { scope: :provider }
 
   def self.payload_for(provider, lead)

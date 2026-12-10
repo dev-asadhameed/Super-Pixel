@@ -13,7 +13,7 @@ module Consensus
     end
 
     def self.defaults
-      Rails.application.config_for(:consensus).to_h.deep_symbolize_keys
+      @defaults ||= Rails.application.config_for(:consensus).to_h.deep_symbolize_keys.freeze
     end
 
     def self.errors_for(overrides)

@@ -1,8 +1,5 @@
 class Account < ApplicationRecord
-  MODULES = %w[
-    vpn_proxy anura trustedform blacklist_alliance dnc
-    phone_validation email_validation enrichment duplicate_detection voice
-  ].freeze
+  MODULES = Layers::NAMES
 
   has_many :users, dependent: :destroy
   has_many :pixels, dependent: :destroy
