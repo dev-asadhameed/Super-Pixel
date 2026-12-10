@@ -8,6 +8,22 @@
   </head>
 
   <body>
-    <%= yield %>
+    <% if authenticated? %>
+      <header class="topbar">
+        <%= link_to "Super Pixel", root_path, class: "brand" %>
+        <div class="topbar-user">
+          <span><%= Current.user.name %> · <%= Current.user.account&.name || "Platform" %> · <%= Current.user.role.humanize %></span>
+          <%= button_to "Sign out", session_path, method: :delete, class: "button-link" %>
+        </div>
+      </header>
+    <% end %>
+
+    <main class="container">
+      <% flash.each do |type, message| %>
+        <p class="flash flash-<%= type %>"><%= message %></p>
+      <% end %>
+
+      <%= yield %>
+    </main>
   </body>
 </html>

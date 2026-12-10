@@ -1,5 +1,6 @@
 class User < ApplicationRecord
   belongs_to :account, optional: true
+  has_many :sessions, dependent: :destroy
 
   has_secure_password
 

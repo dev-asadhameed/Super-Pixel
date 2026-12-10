@@ -1,10 +1,72 @@
-/*
- * This is a manifest file that'll be compiled into application.css.
- *
- * With Propshaft, assets are served efficiently without preprocessing steps. You can still include
- * application-wide styles in this file, but keep in mind that CSS precedence will follow the standard
- * cascading order, meaning styles declared later in the document or manifest will override earlier ones,
- * depending on specificity.
- *
- * Consider organizing styles into separate files for maintainability.
- */
+:root {
+  --text: #1f2933;
+  --muted: #6b7785;
+  --border: #e1e5ea;
+  --bg: #f6f7f9;
+  --primary: #2563eb;
+  --danger: #c62828;
+  --success: #2e7d32;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+a { color: var(--primary); text-decoration: none; }
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 24px;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand { font-weight: 700; color: var(--text); }
+
+.topbar-user { display: flex; align-items: center; gap: 16px; color: var(--muted); font-size: 14px; }
+
+.container { max-width: 1100px; margin: 0 auto; padding: 24px; }
+
+.card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.narrow { max-width: 380px; margin: 60px auto; }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.stats span { display: block; color: var(--muted); font-size: 13px; }
+.stats strong { font-size: 22px; }
+
+label { display: block; margin: 12px 0 4px; font-size: 14px; }
+
+input[type="email"], input[type="password"], input[type="text"] {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.button {
+  margin-top: 16px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--primary);
+  color: #fff;
+  cursor: pointer;
+}
+
+.button-link { background: none; border: 0; color: var(--primary); cursor: pointer; padding: 0; }
+
+.flash { padding: 10px 14px; border-radius: 6px; background: #e8f0fe; }
+.flash-alert { background: #fdecea; color: var(--danger); }
