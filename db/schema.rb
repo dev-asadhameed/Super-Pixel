@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_10_125237) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_10_130207) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -60,6 +60,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_10_125237) do
     t.datetime "completed_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "findings", default: [], null: false, array: true
     t.index ["verification_run_id", "layer"], name: "index_layer_results_on_verification_run_id_and_layer", unique: true
     t.index ["verification_run_id"], name: "index_layer_results_on_verification_run_id"
   end
@@ -83,12 +84,15 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_10_125237) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "fixture_ref"
+    t.bigint "visit_id"
     t.index ["account_id", "captured_at"], name: "index_leads_on_account_id_and_captured_at"
     t.index ["account_id", "email"], name: "index_leads_on_account_id_and_email"
     t.index ["account_id", "phone"], name: "index_leads_on_account_id_and_phone"
     t.index ["account_id"], name: "index_leads_on_account_id"
+    t.index ["pixel_id", "session_id"], name: "index_leads_on_pixel_id_and_session_id", unique: true, where: "(session_id IS NOT NULL)"
     t.index ["pixel_id"], name: "index_leads_on_pixel_id"
     t.index ["public_id"], name: "index_leads_on_public_id", unique: true
+    t.index ["visit_id"], name: "index_leads_on_visit_id"
   end
 
   create_table "pixels", force: :cascade do |t|
@@ -149,12 +153,28 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_10_125237) do
     t.index ["verdict"], name: "index_verification_runs_on_verdict"
   end
 
+  create_table "visits", force: :cascade do |t|
+    t.bigint "pixel_id", null: false
+    t.string "session_id", null: false
+    t.string "ip_address"
+    t.string "user_agent"
+    t.string "page_url"
+    t.string "referrer"
+    t.datetime "started_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["pixel_id", "session_id"], name: "index_visits_on_pixel_id_and_session_id", unique: true
+    t.index ["pixel_id"], name: "index_visits_on_pixel_id"
+  end
+
   add_foreign_key "crm_records", "accounts"
   add_foreign_key "layer_results", "verification_runs"
   add_foreign_key "leads", "accounts"
   add_foreign_key "leads", "pixels"
+  add_foreign_key "leads", "visits"
   add_foreign_key "pixels", "accounts"
   add_foreign_key "sessions", "users"
   add_foreign_key "users", "accounts"
   add_foreign_key "verification_runs", "leads"
+  add_foreign_key "visits", "pixels"
 end

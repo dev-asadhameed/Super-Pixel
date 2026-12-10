@@ -1,6 +1,7 @@
 class Lead < ApplicationRecord
   belongs_to :account
   belongs_to :pixel
+  belongs_to :visit, optional: true
   has_many :verification_runs, dependent: :destroy
 
   normalizes :email, with: ->(email) { email.strip.downcase }

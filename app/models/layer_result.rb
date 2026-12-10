@@ -14,4 +14,24 @@ class LayerResult < ApplicationRecord
   validates :layer, inclusion: { in: Layers::NAMES }, uniqueness: { scope: :verification_run_id }
   validates :outcome, presence: true, if: :completed?
   validates :outcome, absence: true, unless: :completed?
+
+  def record!(result)
+    assessment = Consensus::LayerAssessment.call(result, verification_run.policy)
+
+    update!(
+      state: result.state,
+      findings: result.findings,
+      details: result.details,
+      completed_at: Time.current,
+      **assessment.to_h.slice(:outcome, :points, :reason)
+    )
+  end
+
+  def record_error!(message)
+    record!(Layers::Result.new(layer: layer, state: :errored, findings: [], details: { "error" => message }))
+  end
+
+  def to_result
+    Layers::Result.new(layer: layer, state: state.to_sym, findings: findings.map(&:to_sym), details: details)
+  end
 end

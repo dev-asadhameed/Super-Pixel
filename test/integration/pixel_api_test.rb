@@ -1,0 +1,108 @@
+require "test_helper"
+
+class PixelApiTest < ActionDispatch::IntegrationTest
+  include ActiveJob::TestHelper
+
+  ORIGIN = { "Origin" => "https://acme.example" }.freeze
+
+  def start_visit(pixel: pixels(:acme_main), session_id: "sess_1", headers: ORIGIN)
+    post api_visit_path, params: { pixel_id: pixel.public_id, session_id: session_id, page_url: "https://acme.example/quote" }, headers: headers, as: :json
+  end
+
+  def submit_lead(pixel: pixels(:acme_main), session_id: "sess_1", headers: ORIGIN, **fields)
+    fields = { first_name: "Ann", last_name: "Lee", email: "ann@example.com", phone: "+1 310 555 0177", consent: "on" }.merge(fields)
+    post api_leads_path, params: { pixel_id: pixel.public_id, session_id: session_id, form_dwell_ms: 21000, fields: fields }, headers: headers, as: :json
+  end
+
+  test "a lead is stored under the pixel's account and verification is queued" do
+    start_visit
+    assert_response :accepted
+
+    assert_enqueued_jobs 2, only: LayerCheckJob do
+      submit_lead
+    end
+    assert_response :created
+
+    lead = Lead.find_by!(public_id: response.parsed_body["lead_id"])
+    run = lead.verification_runs.sole
+    states = run.layer_results.to_h { |result| [result.layer, result.state] }
+
+    assert_equal accounts(:acme), lead.account
+    assert_equal "+13105550177", lead.phone
+    assert lead.trusted_form_cert_url.present?
+    assert_equal "running", run.status
+    assert_equal "pending", states["anura"]
+    assert_equal "not_enabled", states["vpn_proxy"]
+
+    perform_enqueued_jobs
+
+    assert run.reload.completed?
+    assert run.verdict.present?
+  end
+
+  test "an account id in the payload cannot redirect the lead to another account" do
+    start_visit
+    post api_leads_path, params: { pixel_id: pixels(:acme_main).public_id, session_id: "sess_1", account_id: accounts(:globex).id, fields: { email: "x@example.com", phone: "+13105550188" } }, headers: ORIGIN, as: :json
+
+    assert_equal accounts(:acme), Lead.find_by!(public_id: response.parsed_body["lead_id"]).account
+  end
+
+  test "rejects unknown pixels, paused pixels and foreign origins" do
+    post api_visit_path, params: { pixel_id: "px_nope", session_id: "s" }, headers: ORIGIN, as: :json
+    assert_response :not_found
+
+    pixels(:acme_main).update!(active: false)
+    start_visit
+    assert_response :not_found
+    pixels(:acme_main).update!(active: true)
+
+    start_visit(headers: { "Origin" => "https://evil.example" })
+    assert_response :forbidden
+
+    start_visit(headers: {})
+    assert_response :forbidden
+  end
+
+  test "a lead without a recorded visit is refused" do
+    submit_lead(session_id: "never_visited")
+
+    assert_response :unprocessable_entity
+  end
+
+  test "replaying a submission returns the same lead without a second run" do
+    start_visit
+    submit_lead
+    lead_id = response.parsed_body["lead_id"]
+
+    assert_no_difference -> { Lead.count } do
+      submit_lead(first_name: "Changed")
+    end
+    assert_response :ok
+    assert_equal lead_id, response.parsed_body["lead_id"]
+  end
+
+  test "a demo lead replays the matching seed scenario" do
+    Rails.application.load_seed
+    pixel = Pixel.find_by!(public_id: "px_3b7c22")
+    origin = { "Origin" => "https://medicare-help.example.com" }
+
+    start_visit(pixel: pixel, headers: origin)
+    submit_lead(pixel: pixel, headers: origin, email: "patricia.nguyen@gmail.com", phone: "+17135550173")
+    perform_enqueued_jobs
+
+    run = Lead.find_by!(public_id: response.parsed_body["lead_id"]).verification_runs.sole
+    assert run.verdict_reject?
+    assert_equal "hard_stop", run.layer_results.find_by!(layer: "duplicate_detection").outcome
+  end
+
+  test "a lead without consent is rejected" do
+    pixels(:acme_main).update!(enabled_modules: %w[anura dnc trustedform])
+    start_visit
+    submit_lead(consent: "")
+    perform_enqueued_jobs
+
+    run = Lead.find_by!(public_id: response.parsed_body["lead_id"]).verification_runs.sole
+    assert run.verdict_reject?
+    assert_match "consent", run.reasons.first.downcase
+  end
+end

@@ -1,6 +1,7 @@
 class Pixel < ApplicationRecord
   belongs_to :account
   has_many :leads, dependent: :restrict_with_error
+  has_many :visits, dependent: :delete_all
 
   normalizes :allowed_domains, with: ->(domains) {
     domains.map { |domain| domain.to_s.strip.downcase.sub(%r{\Ahttps?://}, "").split("/").first }.compact_blank.uniq
@@ -19,6 +20,10 @@ class Pixel < ApplicationRecord
 
   def active_modules
     enabled_modules & account.enabled_modules
+  end
+
+  def allows_host?(host)
+    host.present? && allowed_domains.any? { |domain| host == domain || host.end_with?(".#{domain}") }
   end
 
   private

@@ -4,6 +4,12 @@ Rails.application.routes.draw do
   resources :pixels, except: :destroy
   resource :policy, only: %i[edit update]
 
+  scope "api/pixel", module: :api, as: :api do
+    post "visit", to: "visits#create"
+    post "leads", to: "leads#create"
+    match "*path", to: "base#preflight", via: :options
+  end
+
   namespace :admin do
     resources :accounts, only: :index
   end
