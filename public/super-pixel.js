@@ -66,7 +66,7 @@
 
   startSession();
 
-  function subscribe(url) {
+  function subscribe(url, onFinished) {
     var source = new EventSource(url);
 
     function on(kind, handler) {
@@ -85,6 +85,7 @@
       on(kind, function (data) {
         emit(Object.assign({ type: "final_verdict" }, data));
         source.close();
+        onFinished();
       });
     });
   }
@@ -142,9 +143,9 @@
         .then(function () { return post("/leads", lead); })
         .then(function (result) {
           if (result.ok && result.body.activity_url) {
-            setState("done");
+            setState("verifying");
             emit({ type: "info", message: "Lead " + result.body.lead_id + " accepted by the pixel" });
-            subscribe(result.body.activity_url);
+            subscribe(result.body.activity_url, function () { setState("done"); });
           } else {
             setState("idle");
             emit({ type: "info", message: "Pixel error: " + [].concat(result.body.error || "request failed").join(", ") });
