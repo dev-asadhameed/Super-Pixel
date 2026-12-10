@@ -1,5 +1,13 @@
 def mock(path)
-  JSON.parse(Rails.root.join("mock-data", path).read)
+  without_notes(JSON.parse(Rails.root.join("mock-data", path).read))
+end
+
+def without_notes(value)
+  case value
+  when Hash then value.reject { |key, _| key.start_with?("_") }.transform_values { |nested| without_notes(nested) }
+  when Array then value.map { |nested| without_notes(nested) }
+  else value
+  end
 end
 
 LEAD_FIELDS = %w[
@@ -51,7 +59,11 @@ ActiveRecord::Base.transaction do
 
   leads.each do |data|
     Lead.find_or_initialize_by(public_id: data["lead_id"]).update!(
-      data.slice(*LEAD_FIELDS).merge(pixel: pixels.fetch(data["pixel_id"]), account: accounts.fetch(data["account_id"]))
+      data.slice(*LEAD_FIELDS).merge(
+        pixel: pixels.fetch(data["pixel_id"]),
+        account: accounts.fetch(data["account_id"]),
+        fixture_ref: data["lead_id"]
+      )
     )
   end
 
@@ -72,7 +84,7 @@ ActiveRecord::Base.transaction do
   Rails.root.glob("mock-data/providers/*.json").each do |file|
     provider = file.basename(".json").to_s
 
-    JSON.parse(file.read)["results"].each do |lead_ref, payload|
+    mock("providers/#{file.basename}")["results"].each do |lead_ref, payload|
       ProviderFixture.find_or_initialize_by(provider: provider, lead_ref: lead_ref).update!(payload: payload)
     end
   end
