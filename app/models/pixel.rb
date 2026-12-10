@@ -4,7 +4,7 @@ class Pixel < ApplicationRecord
 
   before_validation :assign_public_id, on: :create
 
-  validates :name, presence: true
+  validates :name, presence: true, length: { maximum: 100 }
   validates :public_id, presence: true, uniqueness: true
   validate :modules_within_account
 

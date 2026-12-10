@@ -12,7 +12,7 @@
       <header class="topbar">
         <nav class="nav">
           <%= link_to "Super Pixel", root_path, class: "brand" %>
-          <% if Current.user.super_admin? %>
+          <% if current_user.super_admin? %>
             <%= link_to "Accounts", admin_accounts_path %>
           <% else %>
             <%= link_to "Dashboard", root_path %>
@@ -20,7 +20,7 @@
           <% end %>
         </nav>
         <div class="topbar-user">
-          <span><%= Current.user.name %> · <%= Current.user.account&.name || "Platform" %> · <%= Current.user.role.humanize %></span>
+          <span><%= current_user.name %> · <%= current_user.account&.name || "Platform" %> · <%= current_user.role.humanize %></span>
           <%= button_to "Sign out", session_path, method: :delete, class: "button-link" %>
         </div>
       </header>

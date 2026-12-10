@@ -10,6 +10,11 @@ class Lead < ApplicationRecord
 
   validates :public_id, presence: true, uniqueness: true
   validates :email, :phone, :captured_at, presence: true
+  validates :first_name, :last_name, length: { maximum: 100 }
+  validates :email, length: { maximum: 254 }
+  validates :phone, length: { maximum: 32 }
+  validates :user_agent, length: { maximum: 512 }
+  validates :landing_page_url, length: { maximum: 2048 }
   validate :pixel_belongs_to_account
 
   def to_param

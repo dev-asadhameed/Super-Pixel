@@ -1,6 +1,4 @@
-class LeadsController < ApplicationController
-  allow_roles :account_admin, :member
-
+class LeadsController < TenantController
   def index
     @leads = current_account.leads.order(captured_at: :desc)
   end

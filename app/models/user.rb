@@ -8,8 +8,9 @@ class User < ApplicationRecord
 
   normalizes :email_address, with: ->(email) { email.strip.downcase }
 
-  validates :name, presence: true
-  validates :email_address, presence: true, uniqueness: true
+  validates :name, presence: true, length: { maximum: 100 }
+  validates :email_address, presence: true, uniqueness: true, length: { maximum: 254 }
+  validates :password, length: { minimum: 8 }, allow_nil: true
   validates :account, presence: true, unless: :super_admin?
   validates :account, absence: true, if: :super_admin?
 end
