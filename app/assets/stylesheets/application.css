@@ -105,6 +105,9 @@ input[type="email"], input[type="password"], input[type="text"] {
 .badge-reject { background: #fdecea; color: var(--danger); }
 .badge-muted { background: #eef0f3; color: var(--muted); }
 
+.health-critical td:first-child { border-left: 4px solid var(--danger); }
+.health-warning td:first-child { border-left: 4px solid #f59e0b; }
+
 .filters { display: grid; grid-template-columns: 2fr 1fr 1fr auto auto; gap: 12px; align-items: center; margin-bottom: 16px; }
 .filters .button { margin-top: 0; }
 

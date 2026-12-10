@@ -1,0 +1,51 @@
+<% content_for :title, @account.name %>
+
+<p><%= link_to "← Platform overview", admin_accounts_path %></p>
+
+<div class="page-header">
+  <h1><%= @account.name %></h1>
+  <%= health_badge(@health) %>
+</div>
+
+<div class="stats">
+  <div class="card"><span>Plan</span><strong><%= @account.plan.humanize %> · <%= @account.status.humanize %></strong></div>
+  <div class="card"><span>Remaining</span><strong><%= number_with_delimiter(@account.credits_remaining) %></strong></div>
+  <div class="card"><span>Burn / day</span><strong><%= number_with_delimiter(@health.daily_burn) %></strong></div>
+  <div class="card"><span>Cost per full check</span><strong><%= @health.run_cost %></strong></div>
+</div>
+
+<% if @health.alerts.any? %>
+  <p class="flash flash-alert"><%= @health.alerts.join(" · ") %></p>
+<% end %>
+
+<dl class="card details">
+  <dt>Billing contact</dt><dd><%= @account.billing_contact %></dd>
+  <dt>Cycle</dt><dd><%= @account.cycle_start %> → <%= @account.cycle_end %></dd>
+  <dt>Layers</dt><dd><%= @account.enabled_modules.map(&:humanize).join(", ") %></dd>
+  <dt>Users</dt><dd><%= @account.users.map { |user| "#{user.name} (#{user.role.humanize})" }.join(", ") %></dd>
+  <dt>Pixels</dt><dd><%= @account.pixels.map(&:public_id).join(", ") %></dd>
+</dl>
+
+<h2>Credit ledger</h2>
+<table class="table">
+  <thead>
+    <tr>
+      <th>When</th>
+      <th>Kind</th>
+      <th>Amount</th>
+      <th>Balance</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @entries.each do |entry| %>
+      <tr>
+        <td><%= l entry.created_at, format: :short %></td>
+        <td><%= entry.kind.humanize %></td>
+        <td><%= entry.amount.positive? ? "+#{entry.amount}" : entry.amount %></td>
+        <td><%= number_with_delimiter(entry.balance_after) %></td>
+        <td><%= entry.description %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

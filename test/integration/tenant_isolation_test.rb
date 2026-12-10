@@ -50,6 +50,18 @@ class TenantIsolationTest < ActionDispatch::IntegrationTest
     assert_select "td", text: accounts(:globex).name
   end
 
+  test "super admin dashboard flags an account that is about to run dry" do
+    accounts(:globex).update!(status: :past_due, credits_remaining: 20, avg_daily_burn: 400)
+    sign_in_as users(:root)
+    get admin_accounts_path
+
+    assert_select "tr.health-critical td a", text: accounts(:globex).name
+    assert_select "tr.health-critical td", text: /Past due/
+
+    get admin_account_path(accounts(:globex))
+    assert_response :success
+  end
+
   test "super admin cannot use tenant routes" do
     sign_in_as users(:root)
     get leads_path

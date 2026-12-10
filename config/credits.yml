@@ -1,4 +1,6 @@
 shared:
+  warning_days: 3
+  critical_days: 1
   module_costs:
     anura: 2
     trustedform: 1

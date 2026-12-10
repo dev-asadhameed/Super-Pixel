@@ -18,6 +18,10 @@ class Account < ApplicationRecord
   validate :modules_are_known
   validate :consensus_overrides_are_valid
 
+  def to_param
+    slug
+  end
+
   def module_enabled?(name)
     enabled_modules.include?(name.to_s)
   end

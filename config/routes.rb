@@ -16,7 +16,7 @@ Rails.application.routes.draw do
   end
 
   namespace :admin do
-    resources :accounts, only: :index
+    resources :accounts, only: %i[index show]
   end
 
   get "up" => "rails/health#show", as: :rails_health_check

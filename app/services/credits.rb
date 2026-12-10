@@ -1,6 +1,10 @@
 module Credits
+  def self.config
+    @config ||= Rails.application.config_for(:credits).freeze
+  end
+
   def self.costs
-    @costs ||= Rails.application.config_for(:credits)[:module_costs].to_h.stringify_keys.freeze
+    @costs ||= config[:module_costs].to_h.stringify_keys.freeze
   end
 
   def self.cost_of(layers)

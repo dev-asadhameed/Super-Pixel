@@ -13,7 +13,8 @@
         <nav class="nav">
           <%= link_to "Super Pixel", root_path, class: "brand" %>
           <% if current_user.super_admin? %>
-            <%= link_to "Accounts", admin_accounts_path %>
+            <%= link_to "Overview", admin_accounts_path %>
+            <%= link_to "Demo pages", demos_path %>
           <% else %>
             <%= link_to "Dashboard", root_path %>
             <%= link_to "Leads", leads_path %>
