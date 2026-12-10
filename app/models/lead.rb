@@ -1,8 +1,11 @@
 class Lead < ApplicationRecord
+  OUTCOMES = %w[accept review reject halted unverified].freeze
+
   belongs_to :account
   belongs_to :pixel
   belongs_to :visit, optional: true
   has_many :verification_runs, dependent: :destroy
+  has_one :latest_run, -> { order(id: :desc) }, class_name: "VerificationRun"
   has_many :certificates, dependent: :restrict_with_exception
   has_many :activity_events, dependent: :delete_all
 
@@ -20,6 +23,25 @@ class Lead < ApplicationRecord
   validates :landing_page_url, length: { maximum: 2048 }
   validates :form_dwell_ms, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
   validate :pixel_belongs_to_account
+
+  scope :search, ->(term) {
+    pattern = "%#{sanitize_sql_like(term.strip)}%"
+    where(
+      "leads.public_id ILIKE :pattern OR leads.first_name ILIKE :pattern OR leads.last_name ILIKE :pattern " \
+      "OR leads.email ILIKE :pattern OR leads.phone ILIKE :pattern",
+      pattern: pattern
+    )
+  }
+
+  scope :with_outcome, ->(outcome) {
+    latest = VerificationRun.select("MAX(id)").group(:lead_id)
+
+    case outcome
+    when "unverified" then where.missing(:verification_runs)
+    when "halted" then joins(:verification_runs).where(verification_runs: { id: latest, status: "halted" })
+    else joins(:verification_runs).where(verification_runs: { id: latest, verdict: outcome })
+    end
+  }
 
   def to_param
     public_id

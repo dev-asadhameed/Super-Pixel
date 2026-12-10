@@ -1,8 +1,57 @@
 <% content_for :title, @lead.public_id %>
 
 <p><%= link_to "← Leads", leads_path %></p>
-<h1><%= @lead.public_id %> · <%= @lead.full_name %></h1>
 
+<div class="page-header">
+  <h1><%= @lead.public_id %> · <%= @lead.full_name %></h1>
+  <%= run_badge(@run) %>
+</div>
+
+<% if @run %>
+  <section class="card">
+    <h2>Verdict</h2>
+    <p>
+      <strong><%= @run.completed? ? @run.verdict.upcase : @run.status.humanize %></strong>
+      <% if @run.completed? %> · score <%= @run.score %> · <%= @run.credits_charged %> credits<% end %>
+    </p>
+    <ul>
+      <% @run.reasons.each do |reason| %>
+        <li><%= reason %></li>
+      <% end %>
+    </ul>
+    <% if @run.certificate %>
+      <p>Certificate: <%= link_to @run.certificate.public_id, @run.certificate %></p>
+    <% end %>
+  </section>
+
+  <h2>Layer breakdown</h2>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Layer</th>
+        <th>State</th>
+        <th>Result</th>
+        <th>Points</th>
+        <th>Reason</th>
+        <th>Credits</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @layer_results.each do |result| %>
+        <tr>
+          <td><%= result.layer.humanize %></td>
+          <td><%= result.state.humanize %></td>
+          <td><%= layer_badge(result) %></td>
+          <td><%= result.points if result.points.positive? %></td>
+          <td><%= result.reason %></td>
+          <td><%= result.credits_charged if result.credits_charged.positive? %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
+
+<h2>Lead</h2>
 <dl class="card details">
   <dt>Email</dt><dd><%= @lead.email %></dd>
   <dt>Phone</dt><dd><%= @lead.phone %></dd>
@@ -13,7 +62,23 @@
   <dt>TrustedForm</dt><dd><%= @lead.trusted_form_cert_url %></dd>
   <dt>Form dwell</dt><dd><%= @lead.form_dwell_ms %> ms</dd>
   <dt>Captured</dt><dd><%= l @lead.captured_at, format: :long %></dd>
-  <% if (certificate = @lead.certificates.order(:id).last) %>
-    <dt>Certificate</dt><dd><%= link_to certificate.public_id, certificate %></dd>
-  <% end %>
 </dl>
+
+<% if @runs.size > 1 %>
+  <h2>Run history</h2>
+  <table class="table">
+    <tbody>
+      <% @runs.each do |run| %>
+        <tr>
+          <td>Run <%= run.id %></td>
+          <td><%= run_badge(run) %></td>
+          <td><%= run.credits_charged %> credits</td>
+          <td><%= run.started_at && l(run.started_at, format: :short) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
+
+<h2>Timeline</h2>
+<%= render "activities/timeline", events: @events %>

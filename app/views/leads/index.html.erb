@@ -2,6 +2,14 @@
 
 <h1>Leads</h1>
 
+<%= form_with url: leads_path, method: :get, class: "filters card" do |form| %>
+  <%= form.text_field :q, value: params[:q], placeholder: "Search name, email, phone or lead ID" %>
+  <%= form.select :outcome, Lead::OUTCOMES.map { |outcome| [outcome.humanize, outcome] }, include_blank: "Any verdict", selected: params[:outcome] %>
+  <%= form.select :pixel, current_account.pixels.order(:name).map { |pixel| [pixel.name, pixel.public_id] }, include_blank: "Any pixel", selected: params[:pixel] %>
+  <%= form.submit "Filter", class: "button" %>
+  <%= link_to "Clear", leads_path %>
+<% end %>
+
 <table class="table">
   <thead>
     <tr>
@@ -10,6 +18,8 @@
       <th>Email</th>
       <th>Phone</th>
       <th>Pixel</th>
+      <th>Verdict</th>
+      <th>Score</th>
       <th>Captured</th>
     </tr>
   </thead>
@@ -21,8 +31,14 @@
         <td><%= lead.email %></td>
         <td><%= lead.phone %></td>
         <td><%= lead.pixel.public_id %></td>
+        <td><%= run_badge(lead.latest_run) %></td>
+        <td><%= lead.latest_run&.score %></td>
         <td><%= l lead.captured_at, format: :short %></td>
       </tr>
     <% end %>
   </tbody>
 </table>
+
+<% if @leads.empty? %>
+  <p class="muted">No leads match these filters.</p>
+<% end %>

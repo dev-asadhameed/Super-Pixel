@@ -1,0 +1,16 @@
+<% if events.any? %>
+  <ol class="timeline card">
+    <% events.each do |event| %>
+      <li>
+        <time><%= l event.created_at, format: "%b %d %H:%M:%S" %></time>
+        <span class="kind"><%= event.kind.humanize %></span>
+        <% if event.lead && local_assigns[:show_lead] %>
+          <%= link_to event.lead.public_id, event.lead %>
+        <% end %>
+        <span><%= activity_summary(event) %></span>
+      </li>
+    <% end %>
+  </ol>
+<% else %>
+  <p class="muted">No activity yet.</p>
+<% end %>

@@ -101,3 +101,12 @@ ActiveRecord::Base.transaction do
     end
   end
 end
+
+unless Rails.env.test?
+  ActiveJob::Base.queue_adapter = :inline
+  Rails.configuration.x.provider_latency = nil
+
+  Lead.where("leads.fixture_ref = leads.public_id").where.missing(:verification_runs).order(:public_id).each do |lead|
+    Verification.launch(lead)
+  end
+end
