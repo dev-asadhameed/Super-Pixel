@@ -8,6 +8,7 @@ class Account < ApplicationRecord
   has_many :pixels, dependent: :destroy
   has_many :leads, dependent: :destroy
   has_many :verification_runs, through: :leads
+  has_many :crm_records, dependent: :destroy
 
   enum :status, { active: "active", past_due: "past_due", suspended: "suspended" }, default: "active"
 

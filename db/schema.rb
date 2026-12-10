@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_10_122136) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_10_122506) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -29,6 +29,22 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_10_122136) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["slug"], name: "index_accounts_on_slug", unique: true
+  end
+
+  create_table "crm_records", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "external_id", null: false
+    t.string "first_name"
+    t.string "last_name"
+    t.string "email"
+    t.string "phone"
+    t.datetime "crm_created_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "email"], name: "index_crm_records_on_account_id_and_email"
+    t.index ["account_id", "external_id"], name: "index_crm_records_on_account_id_and_external_id", unique: true
+    t.index ["account_id", "phone"], name: "index_crm_records_on_account_id_and_phone"
+    t.index ["account_id"], name: "index_crm_records_on_account_id"
   end
 
   create_table "layer_results", force: :cascade do |t|
@@ -86,6 +102,15 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_10_122136) do
     t.index ["public_id"], name: "index_pixels_on_public_id", unique: true
   end
 
+  create_table "provider_fixtures", force: :cascade do |t|
+    t.string "provider", null: false
+    t.string "lead_ref", null: false
+    t.jsonb "payload", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["provider", "lead_ref"], name: "index_provider_fixtures_on_provider_and_lead_ref", unique: true
+  end
+
   create_table "users", force: :cascade do |t|
     t.bigint "account_id"
     t.string "name", null: false
@@ -113,6 +138,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_10_122136) do
     t.index ["verdict"], name: "index_verification_runs_on_verdict"
   end
 
+  add_foreign_key "crm_records", "accounts"
   add_foreign_key "layer_results", "verification_runs"
   add_foreign_key "leads", "accounts"
   add_foreign_key "leads", "pixels"
