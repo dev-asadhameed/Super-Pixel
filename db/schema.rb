@@ -1,0 +1,122 @@
+# This file is auto-generated from the current state of the database. Instead
+# of editing this file, please use the migrations feature of Active Record to
+# incrementally modify your database, and then regenerate this schema definition.
+#
+# This file is the source Rails uses to define your schema when running `bin/rails
+# db:schema:load`. When creating a new database, `bin/rails db:schema:load` tends to
+# be faster and is potentially less error prone than running all of your
+# migrations from scratch. Old migrations may fail to apply correctly if those
+# migrations use external dependencies or application code.
+#
+# It's strongly recommended that you check this file into your version control system.
+
+ActiveRecord::Schema[8.0].define(version: 2026_12_10_122136) do
+  # These are extensions that must be enabled in order to support this database
+  enable_extension "pg_catalog.plpgsql"
+
+  create_table "accounts", force: :cascade do |t|
+    t.string "slug", null: false
+    t.string "name", null: false
+    t.string "plan", null: false
+    t.string "status", default: "active", null: false
+    t.integer "monthly_credit_allowance", default: 0, null: false
+    t.integer "credits_remaining", default: 0, null: false
+    t.integer "avg_daily_burn", default: 0, null: false
+    t.date "cycle_start"
+    t.date "cycle_end"
+    t.string "enabled_modules", default: [], null: false, array: true
+    t.string "billing_contact"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["slug"], name: "index_accounts_on_slug", unique: true
+  end
+
+  create_table "layer_results", force: :cascade do |t|
+    t.bigint "verification_run_id", null: false
+    t.string "layer", null: false
+    t.string "state", default: "pending", null: false
+    t.string "outcome"
+    t.integer "points", default: 0, null: false
+    t.string "reason"
+    t.jsonb "details", default: {}, null: false
+    t.integer "credits_charged", default: 0, null: false
+    t.datetime "completed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["verification_run_id", "layer"], name: "index_layer_results_on_verification_run_id_and_layer", unique: true
+    t.index ["verification_run_id"], name: "index_layer_results_on_verification_run_id"
+  end
+
+  create_table "leads", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "pixel_id", null: false
+    t.string "public_id", null: false
+    t.string "session_id"
+    t.string "first_name"
+    t.string "last_name"
+    t.string "email", null: false
+    t.string "phone", null: false
+    t.string "ip_address"
+    t.string "user_agent"
+    t.string "landing_page_url"
+    t.string "campaign"
+    t.string "trusted_form_cert_url"
+    t.integer "form_dwell_ms"
+    t.datetime "captured_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "captured_at"], name: "index_leads_on_account_id_and_captured_at"
+    t.index ["account_id", "email"], name: "index_leads_on_account_id_and_email"
+    t.index ["account_id", "phone"], name: "index_leads_on_account_id_and_phone"
+    t.index ["account_id"], name: "index_leads_on_account_id"
+    t.index ["pixel_id"], name: "index_leads_on_pixel_id"
+    t.index ["public_id"], name: "index_leads_on_public_id", unique: true
+  end
+
+  create_table "pixels", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "public_id", null: false
+    t.string "name", null: false
+    t.string "allowed_domains", default: [], null: false, array: true
+    t.string "enabled_modules", default: [], null: false, array: true
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_pixels_on_account_id"
+    t.index ["public_id"], name: "index_pixels_on_public_id", unique: true
+  end
+
+  create_table "users", force: :cascade do |t|
+    t.bigint "account_id"
+    t.string "name", null: false
+    t.string "email_address", null: false
+    t.string "password_digest", null: false
+    t.string "role", default: "member", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_users_on_account_id"
+    t.index ["email_address"], name: "index_users_on_email_address", unique: true
+  end
+
+  create_table "verification_runs", force: :cascade do |t|
+    t.bigint "lead_id", null: false
+    t.string "status", default: "queued", null: false
+    t.string "verdict"
+    t.integer "score"
+    t.jsonb "reasons", default: [], null: false
+    t.integer "credits_charged", default: 0, null: false
+    t.datetime "started_at"
+    t.datetime "completed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["lead_id"], name: "index_verification_runs_on_lead_id"
+    t.index ["verdict"], name: "index_verification_runs_on_verdict"
+  end
+
+  add_foreign_key "layer_results", "verification_runs"
+  add_foreign_key "leads", "accounts"
+  add_foreign_key "leads", "pixels"
+  add_foreign_key "pixels", "accounts"
+  add_foreign_key "users", "accounts"
+  add_foreign_key "verification_runs", "leads"
+end
