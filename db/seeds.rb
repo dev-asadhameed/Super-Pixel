@@ -10,10 +10,10 @@ def without_notes(value)
   end
 end
 
-LEAD_FIELDS = %w[
+lead_fields = %w[
   first_name last_name email phone ip_address user_agent
   landing_page_url campaign trusted_form_cert_url form_dwell_ms captured_at
-].freeze
+]
 
 ActiveRecord::Base.transaction do
   mock("accounts.json")["accounts"].each do |data|
@@ -59,7 +59,7 @@ ActiveRecord::Base.transaction do
 
   leads.each do |data|
     Lead.find_or_initialize_by(public_id: data["lead_id"]).update!(
-      data.slice(*LEAD_FIELDS).merge(
+      data.slice(*lead_fields).merge(
         pixel: pixels.fetch(data["pixel_id"]),
         account: accounts.fetch(data["account_id"]),
         fixture_ref: data["lead_id"]
