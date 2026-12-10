@@ -17,17 +17,29 @@ lead_fields = %w[
 
 ActiveRecord::Base.transaction do
   mock("accounts.json")["accounts"].each do |data|
-    Account.find_or_initialize_by(slug: data["account_id"]).update!(
+    account = Account.find_or_initialize_by(slug: data["account_id"])
+    opening = account.new_record?
+
+    account.update!(
       name: data["company_name"],
       plan: data["plan"],
       status: data["status"],
       monthly_credit_allowance: data["monthly_credit_allowance"],
-      credits_remaining: data["credits_remaining"],
       avg_daily_burn: data["avg_daily_burn"],
       cycle_start: data["cycle_start"],
       cycle_end: data["cycle_end"],
       enabled_modules: data["enabled_modules"],
       billing_contact: data["billing_contact"]
+    )
+
+    next unless opening
+
+    account.update!(credits_remaining: data["credits_remaining"])
+    account.credit_ledger_entries.create!(
+      kind: :allowance,
+      amount: data["credits_remaining"],
+      balance_after: data["credits_remaining"],
+      description: "Opening balance (#{data['credits_used_this_cycle']} of #{data['monthly_credit_allowance']} used this cycle)"
     )
   end
 

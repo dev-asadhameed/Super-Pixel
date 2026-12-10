@@ -6,6 +6,7 @@ class Account < ApplicationRecord
   has_many :leads, dependent: :destroy
   has_many :verification_runs, through: :leads
   has_many :crm_records, dependent: :destroy
+  has_many :credit_ledger_entries, dependent: :destroy
 
   enum :status, { active: "active", past_due: "past_due", suspended: "suspended" }, default: "active"
 
@@ -23,7 +24,27 @@ class Account < ApplicationRecord
     Consensus::Policy.for(self)
   end
 
+  def reserve_credits(amount, run:)
+    with_lock do
+      next false if suspended? || credits_remaining < amount
+
+      record_credits(:reservation, -amount, run, "Reserved for #{run.lead.public_id}") if amount.positive?
+      true
+    end
+  end
+
+  def refund_credits(amount, run:)
+    return if amount.zero?
+
+    with_lock { record_credits(:refund, amount, run, "Unused layers on #{run.lead.public_id}") }
+  end
+
   private
+
+  def record_credits(kind, amount, run, description)
+    update!(credits_remaining: credits_remaining + amount)
+    credit_ledger_entries.create!(kind: kind, amount: amount, balance_after: credits_remaining, verification_run: run, description: description)
+  end
 
   def consensus_overrides_are_valid
     Consensus::Policy.errors_for(consensus_overrides).each { |message| errors.add(:consensus_overrides, message) }
