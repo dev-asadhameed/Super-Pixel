@@ -59,6 +59,17 @@ a { color: var(--primary); text-decoration: none; }
 
 .muted { color: var(--muted); }
 
+.page-header { display: flex; justify-content: space-between; align-items: center; }
+.page-header .button { margin-top: 0; }
+
+.snippet { width: 100%; font-family: ui-monospace, monospace; font-size: 13px; padding: 10px; border: 1px solid var(--border); border-radius: 6px; }
+
+textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font: inherit; }
+
+.checkboxes { border: 0; padding: 0; margin: 12px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.checkboxes legend { font-size: 14px; margin-bottom: 4px; }
+.checkboxes label { margin: 4px 0; }
+
 form .table { margin-top: 16px; }
 
 select { padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; width: 100%; }

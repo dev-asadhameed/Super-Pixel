@@ -2,11 +2,20 @@ class Pixel < ApplicationRecord
   belongs_to :account
   has_many :leads, dependent: :restrict_with_error
 
+  normalizes :allowed_domains, with: ->(domains) {
+    domains.map { |domain| domain.to_s.strip.downcase.sub(%r{\Ahttps?://}, "").split("/").first }.compact_blank.uniq
+  }
+
   before_validation :assign_public_id, on: :create
 
   validates :name, presence: true, length: { maximum: 100 }
   validates :public_id, presence: true, uniqueness: true
+  validates :allowed_domains, presence: true
   validate :modules_within_account
+
+  def to_param
+    public_id
+  end
 
   def active_modules
     enabled_modules & account.enabled_modules

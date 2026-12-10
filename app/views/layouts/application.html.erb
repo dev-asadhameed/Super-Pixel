@@ -17,6 +17,7 @@
           <% else %>
             <%= link_to "Dashboard", root_path %>
             <%= link_to "Leads", leads_path %>
+            <%= link_to "Pixels", pixels_path %>
             <%= link_to "Policy", edit_policy_path if Current.user.account_admin? %>
           <% end %>
         </nav>
