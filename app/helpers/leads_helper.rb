@@ -1,17 +1,15 @@
 module LeadsHelper
-  def run_badge(run)
-    label, tone =
-      if run.nil? then ["Unverified", "muted"]
-      elsif run.halted? then ["Halted", "muted"]
-      elsif run.completed? then [run.verdict.upcase, run.verdict]
-      else ["Running", "muted"]
-      end
+  LAYER_TONES = { "pass" => "accept", "warn" => "review", "fail" => "reject" }.freeze
 
-    tag.span(label, class: "badge badge-#{tone}")
+  def run_badge(run)
+    if run.nil? then badge("Unverified", :muted)
+    elsif run.halted? then badge("Halted", :muted)
+    elsif run.completed? then badge(run.verdict.upcase, run.verdict)
+    else badge("Running", :muted)
+    end
   end
 
   def layer_badge(layer_result)
-    tone = { "pass" => "accept", "warn" => "review", "fail" => "reject" }.fetch(layer_result.badge, "muted")
-    tag.span(layer_result.badge, class: "badge badge-#{tone}")
+    badge(layer_result.badge, LAYER_TONES[layer_result.badge])
   end
 end

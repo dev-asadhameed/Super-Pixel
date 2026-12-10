@@ -1,4 +1,6 @@
 class AccountHealth
+  include Comparable
+
   LEVELS = %w[critical warning ok].freeze
   WINDOW = 7.days
 
@@ -44,26 +46,30 @@ class AccountHealth
   end
 
   def alerts
-    alerts = []
-    alerts << "Suspended" if account.suspended?
-    alerts << "Past due" if account.past_due?
-    alerts << "Cannot afford a full check (#{run_cost} credits)" if credits_remaining < run_cost
-    alerts << "Runs dry in #{days_left} days" if days_left && days_left < Credits.config[:warning_days]
-    alerts << "#{halted_runs} checks halted for credits this week" if halted_runs.positive?
-    alerts
+    issues.map(&:last)
   end
 
   def level
-    if account.suspended? || credits_remaining < run_cost || (days_left && days_left < Credits.config[:critical_days])
-      "critical"
-    elsif alerts.any?
-      "warning"
-    else
-      "ok"
-    end
+    issues.map(&:first).min_by { |level| LEVELS.index(level) } || "ok"
   end
 
   def severity
     LEVELS.index(level)
+  end
+
+  def <=>(other)
+    [severity, days_left || Float::INFINITY] <=> [other.severity, other.days_left || Float::INFINITY]
+  end
+
+  private
+
+  def issues
+    @issues ||= [
+      (["critical", "Suspended"] if account.suspended?),
+      (["warning", "Past due"] if account.past_due?),
+      (["critical", "Cannot afford a full check (#{run_cost} credits)"] if credits_remaining < run_cost),
+      ([days_left < Credits.config[:critical_days] ? "critical" : "warning", "Runs dry in #{days_left} days"] if days_left && days_left < Credits.config[:warning_days]),
+      (["warning", "#{halted_runs} checks halted for credits this week"] if halted_runs.positive?)
+    ].compact
   end
 end

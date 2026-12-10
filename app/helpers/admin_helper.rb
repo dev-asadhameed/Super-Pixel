@@ -1,6 +1,7 @@
 module AdminHelper
+  HEALTH_TONES = { "critical" => "reject", "warning" => "review", "ok" => "accept" }.freeze
+
   def health_badge(health)
-    tone = { "critical" => "reject", "warning" => "review", "ok" => "accept" }.fetch(health.level)
-    tag.span(health.level, class: "badge badge-#{tone}")
+    badge(health.level, HEALTH_TONES.fetch(health.level))
   end
 end

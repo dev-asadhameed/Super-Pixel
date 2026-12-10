@@ -1,7 +1,7 @@
 module Admin
   class AccountsController < BaseController
     def index
-      @healths = Account.order(:name).map { |account| AccountHealth.new(account) }.sort_by { |health| [health.severity, health.days_left || Float::INFINITY] }
+      @healths = Account.order(:name).map { |account| AccountHealth.new(account) }.sort
       @runs_today = VerificationRun.where(created_at: Time.current.all_day)
     end
 

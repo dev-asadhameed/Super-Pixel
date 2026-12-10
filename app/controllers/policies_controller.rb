@@ -1,4 +1,4 @@
-class PoliciesController < ApplicationController
+class PoliciesController < TenantController
   allow_roles :account_admin
 
   def edit

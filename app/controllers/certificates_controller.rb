@@ -1,5 +1,4 @@
-class CertificatesController < ApplicationController
-  allow_roles :account_admin, :member
+class CertificatesController < TenantController
 
   def show
     @certificate = current_account.certificates.find_by!(public_id: params[:id])

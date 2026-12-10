@@ -1,13 +1,13 @@
 class DemosController < ApplicationController
-  allow_unauthenticated_access
+  allow_unauthenticated_access only: :show
 
   def index
-    @pixels = Pixel.where(active: true).includes(:account).order(:created_at)
+    @pixels = (current_user.super_admin? ? Pixel.all : current_account.pixels).active.includes(:account).order(:created_at)
   end
 
   def show
-    @pixel = Pixel.find_by!(public_id: params[:id], active: true)
-    @samples = Lead.where(public_id: ProviderFixture.select(:lead_ref)).order(:public_id)
+    @pixel = Pixel.active.find_by!(public_id: params[:id])
+    @samples = authenticated? ? Lead.with_provider_fixtures.order(:public_id) : Lead.none
 
     render layout: false
   end

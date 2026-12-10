@@ -24,6 +24,7 @@ class Lead < ApplicationRecord
   validates :form_dwell_ms, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
   validate :pixel_belongs_to_account
 
+  scope :with_provider_fixtures, -> { where(public_id: ProviderFixture.select(:lead_ref)) }
   scope :search, ->(term) {
     pattern = "%#{sanitize_sql_like(term.strip)}%"
     where(

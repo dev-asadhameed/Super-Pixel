@@ -127,7 +127,7 @@ class PixelApiTest < ActionDispatch::IntegrationTest
     kinds = response.body.scan(/^event: (\w+)/).flatten
     assert_equal %w[lead_received run_started], kinds.first(2)
     assert_equal "final_verdict", kinds.last
-    assert_equal Account::MODULES.size, kinds.count("layer_result")
+    assert_equal Layers::NAMES.size, kinds.count("layer_result")
     assert_match(/"verdict":"skip"/, response.body)
   end
 

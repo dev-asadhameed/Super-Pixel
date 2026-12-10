@@ -5,6 +5,8 @@ module Api
     POLL_INTERVAL = 0.25
     MAX_DURATION = 60.seconds
 
+    rate_limit to: 30, within: 1.minute, only: :show, with: -> { head :too_many_requests }
+
     def show
       lead = Lead.find_signed(params[:token], purpose: :activity)
       return head :not_found unless lead && lead.public_id == params[:lead_id]

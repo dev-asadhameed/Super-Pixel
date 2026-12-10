@@ -20,7 +20,7 @@
             <%= link_to "Leads", leads_path %>
             <%= link_to "Activity", activities_path %>
             <%= link_to "Pixels", pixels_path %>
-            <%= link_to "Policy", edit_policy_path if Current.user.account_admin? %>
+            <%= link_to "Policy", edit_policy_path if current_user.account_admin? %>
           <% end %>
         </nav>
         <div class="topbar-user">

@@ -152,6 +152,7 @@
         <div class="final" id="final"></div>
       </div>
 
+      <% if @samples.any? %>
       <div class="card samples">
         <h2>Try a scenario</h2>
         <p class="sub">Use the phone or email of a seeded lead and the mock providers replay that lead's responses. Anything else replays a clean lead. Leave consent unticked to see a consent failure.</p>
@@ -166,6 +167,7 @@
           <% end %>
         </table>
       </div>
+      <% end %>
     </div>
 
     <script>

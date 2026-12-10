@@ -1,5 +1,4 @@
-class PixelsController < ApplicationController
-  allow_roles :account_admin, :member
+class PixelsController < TenantController
   allow_roles :account_admin, only: %i[new create edit update]
 
   before_action :set_pixel, only: %i[show edit update]

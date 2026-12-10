@@ -2,7 +2,7 @@
 
 <div class="page-header">
   <h1>Pixels</h1>
-  <%= link_to "New pixel", new_pixel_path, class: "button" if Current.user.account_admin? %>
+  <%= link_to "New pixel", new_pixel_path, class: "button" if current_user.account_admin? %>
 </div>
 
 <table class="table">

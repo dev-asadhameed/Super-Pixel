@@ -4,7 +4,7 @@
 
 <div class="page-header">
   <h1><%= @pixel.name %></h1>
-  <%= link_to "Edit", edit_pixel_path(@pixel), class: "button" if Current.user.account_admin? %>
+  <%= link_to "Edit", edit_pixel_path(@pixel), class: "button" if current_user.account_admin? %>
 </div>
 
 <dl class="card details">

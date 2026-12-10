@@ -1,6 +1,4 @@
 class Account < ApplicationRecord
-  MODULES = Layers::NAMES
-
   has_many :users, dependent: :destroy
   has_many :pixels, dependent: :destroy
   has_many :leads, dependent: :destroy
@@ -57,7 +55,7 @@ class Account < ApplicationRecord
   end
 
   def modules_are_known
-    unknown = enabled_modules - MODULES
+    unknown = enabled_modules - Layers::NAMES
     errors.add(:enabled_modules, "contains unknown modules: #{unknown.join(', ')}") if unknown.any?
   end
 end
