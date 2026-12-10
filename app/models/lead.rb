@@ -17,6 +17,7 @@ class Lead < ApplicationRecord
   validates :phone, length: { maximum: 32 }
   validates :user_agent, length: { maximum: 512 }
   validates :landing_page_url, length: { maximum: 2048 }
+  validates :form_dwell_ms, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
   validate :pixel_belongs_to_account
 
   def to_param

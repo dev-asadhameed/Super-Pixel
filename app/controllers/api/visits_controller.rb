@@ -14,6 +14,8 @@ module Api
       end
 
       head :accepted
+    rescue ActiveRecord::RecordInvalid => error
+      render json: { error: error.record.errors.full_messages }, status: :unprocessable_entity
     end
   end
 end

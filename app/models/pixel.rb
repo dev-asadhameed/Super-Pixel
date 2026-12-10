@@ -9,6 +9,8 @@ class Pixel < ApplicationRecord
 
   before_validation :assign_public_id, on: :create
 
+  scope :active, -> { where(active: true) }
+
   validates :name, presence: true, length: { maximum: 100 }
   validates :public_id, presence: true, uniqueness: true
   validates :allowed_domains, presence: true

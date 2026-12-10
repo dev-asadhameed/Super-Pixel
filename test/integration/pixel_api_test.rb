@@ -63,6 +63,25 @@ class PixelApiTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
   end
 
+  test "cors headers are only sent to origins some active pixel allows" do
+    options api_visit_path, headers: ORIGIN
+    assert_response :no_content
+    assert_equal "https://acme.example", response.headers["Access-Control-Allow-Origin"]
+
+    options api_visit_path, headers: { "Origin" => "https://evil.example" }
+    assert_nil response.headers["Access-Control-Allow-Origin"]
+  end
+
+  test "oversized or malformed pixel input is refused" do
+    start_visit(session_id: "s" * 65)
+    assert_response :unprocessable_entity
+
+    start_visit
+    post api_leads_path, params: { pixel_id: pixels(:acme_main).public_id, session_id: "sess_1", form_dwell_ms: "soon", fields: { email: "x@example.com", phone: "+13105550188" } }, headers: ORIGIN, as: :json
+    assert_response :created
+    assert_nil Lead.find_by!(public_id: response.parsed_body["lead_id"]).form_dwell_ms
+  end
+
   test "a lead without a recorded visit is refused" do
     submit_lead(session_id: "never_visited")
 

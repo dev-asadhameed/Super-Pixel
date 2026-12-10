@@ -9,7 +9,7 @@ module Api
     private
 
     def pixel
-      @pixel ||= Pixel.find_by(public_id: params[:pixel_id], active: true)
+      @pixel ||= Pixel.active.find_by(public_id: params[:pixel_id])
     end
 
     def require_allowed_pixel
@@ -27,7 +27,7 @@ module Api
     end
 
     def set_cors_headers
-      return if request.origin.blank?
+      return if request.origin.blank? || !Pixel.active.any? { |candidate| candidate.allows_host?(request_host) }
 
       response.set_header("Access-Control-Allow-Origin", request.origin)
       response.set_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
