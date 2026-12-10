@@ -1,5 +1,10 @@
 Rails.application.routes.draw do
   resource :session, only: %i[new create destroy]
+  resources :leads, only: %i[index show]
+
+  namespace :admin do
+    resources :accounts, only: :index
+  end
 
   get "up" => "rails/health#show", as: :rails_health_check
 

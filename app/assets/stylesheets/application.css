@@ -28,7 +28,17 @@ a { color: var(--primary); text-decoration: none; }
   border-bottom: 1px solid var(--border);
 }
 
+.nav { display: flex; align-items: center; gap: 20px; }
+
 .brand { font-weight: 700; color: var(--text); }
+
+.table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--border); }
+.table th, .table td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; font-size: 14px; }
+.table th { color: var(--muted); font-weight: 600; }
+
+.details { display: grid; grid-template-columns: 160px 1fr; gap: 8px 16px; }
+.details dt { color: var(--muted); }
+.details dd { margin: 0; }
 
 .topbar-user { display: flex; align-items: center; gap: 16px; color: var(--muted); font-size: 14px; }
 

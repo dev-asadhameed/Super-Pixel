@@ -1,0 +1,16 @@
+<% content_for :title, @lead.public_id %>
+
+<p><%= link_to "← Leads", leads_path %></p>
+<h1><%= @lead.public_id %> · <%= @lead.full_name %></h1>
+
+<dl class="card details">
+  <dt>Email</dt><dd><%= @lead.email %></dd>
+  <dt>Phone</dt><dd><%= @lead.phone %></dd>
+  <dt>IP address</dt><dd><%= @lead.ip_address %></dd>
+  <dt>Landing page</dt><dd><%= @lead.landing_page_url %></dd>
+  <dt>Campaign</dt><dd><%= @lead.campaign %></dd>
+  <dt>Pixel</dt><dd><%= @lead.pixel.public_id %></dd>
+  <dt>TrustedForm</dt><dd><%= @lead.trusted_form_cert_url %></dd>
+  <dt>Form dwell</dt><dd><%= @lead.form_dwell_ms %> ms</dd>
+  <dt>Captured</dt><dd><%= l @lead.captured_at, format: :long %></dd>
+</dl>

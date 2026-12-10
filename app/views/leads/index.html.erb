@@ -1,0 +1,28 @@
+<% content_for :title, "Leads" %>
+
+<h1>Leads</h1>
+
+<table class="table">
+  <thead>
+    <tr>
+      <th>Lead</th>
+      <th>Name</th>
+      <th>Email</th>
+      <th>Phone</th>
+      <th>Pixel</th>
+      <th>Captured</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @leads.each do |lead| %>
+      <tr>
+        <td><%= link_to lead.public_id, lead %></td>
+        <td><%= lead.full_name %></td>
+        <td><%= lead.email %></td>
+        <td><%= lead.phone %></td>
+        <td><%= lead.pixel.public_id %></td>
+        <td><%= l lead.captured_at, format: :short %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

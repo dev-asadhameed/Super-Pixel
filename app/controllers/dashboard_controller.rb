@@ -1,5 +1,7 @@
 class DashboardController < ApplicationController
   def show
-    @account = Current.user.account
+    return redirect_to admin_accounts_path if Current.user.super_admin?
+
+    @account = current_account
   end
 end

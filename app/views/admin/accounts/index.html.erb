@@ -1,0 +1,28 @@
+<% content_for :title, "Accounts" %>
+
+<h1>Accounts</h1>
+
+<table class="table">
+  <thead>
+    <tr>
+      <th>Account</th>
+      <th>Plan</th>
+      <th>Status</th>
+      <th>Credits remaining</th>
+      <th>Users</th>
+      <th>Leads</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @accounts.each do |account| %>
+      <tr>
+        <td><%= account.name %></td>
+        <td><%= account.plan.humanize %></td>
+        <td><%= account.status.humanize %></td>
+        <td><%= number_with_delimiter(account.credits_remaining) %></td>
+        <td><%= account.users.size %></td>
+        <td><%= account.leads.size %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

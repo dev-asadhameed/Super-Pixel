@@ -12,6 +12,10 @@ class Lead < ApplicationRecord
   validates :email, :phone, :captured_at, presence: true
   validate :pixel_belongs_to_account
 
+  def to_param
+    public_id
+  end
+
   def full_name
     [first_name, last_name].compact.join(" ")
   end

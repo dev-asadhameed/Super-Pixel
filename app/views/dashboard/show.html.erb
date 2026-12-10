@@ -1,15 +1,10 @@
 <% content_for :title, "Dashboard" %>
 
-<% if @account %>
-  <h1><%= @account.name %></h1>
+<h1><%= @account.name %></h1>
 
-  <div class="stats">
-    <div class="card"><span>Plan</span><strong><%= @account.plan.humanize %></strong></div>
-    <div class="card"><span>Status</span><strong><%= @account.status.humanize %></strong></div>
-    <div class="card"><span>Credits remaining</span><strong><%= number_with_delimiter(@account.credits_remaining) %></strong></div>
-    <div class="card"><span>Leads</span><strong><%= @account.leads.count %></strong></div>
-  </div>
-<% else %>
-  <h1>Platform overview</h1>
-  <p>Signed in as platform operator.</p>
-<% end %>
+<div class="stats">
+  <div class="card"><span>Plan</span><strong><%= @account.plan.humanize %></strong></div>
+  <div class="card"><span>Status</span><strong><%= @account.status.humanize %></strong></div>
+  <div class="card"><span>Credits remaining</span><strong><%= number_with_delimiter(@account.credits_remaining) %></strong></div>
+  <div class="card"><span>Leads</span><strong><%= @account.leads.count %></strong></div>
+</div>
