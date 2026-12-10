@@ -11,7 +11,7 @@ class CertificateTest < ActiveJob::TestCase
   end
 
   def verify(lead = @lead)
-    VerificationRun.launch(lead).tap { perform_enqueued_jobs }.reload
+    Verification.launch(lead).tap { perform_enqueued_jobs }.reload
   end
 
   test "a completed run issues a certificate with the evidence a buyer needs" do
@@ -57,6 +57,6 @@ class CertificateTest < ActiveJob::TestCase
   test "a halted run issues no certificate" do
     @lead.account.update!(credits_remaining: 0)
 
-    assert_nil VerificationRun.launch(@lead).certificate
+    assert_nil Verification.launch(@lead).certificate
   end
 end

@@ -1,4 +1,6 @@
 class CertificateVerificationsController < ApplicationController
+  MAX_DOCUMENT_BYTES = 1.megabyte
+
   allow_unauthenticated_access
   skip_forgery_protection only: :create
 
@@ -12,7 +14,7 @@ class CertificateVerificationsController < ApplicationController
   end
 
   def create
-    document = JSON.parse(request.raw_post)
+    document = parse_document
     certificate = Certificate.find_by!(public_id: document.dig("payload", "certificate_id"))
 
     render json: summary(certificate).merge("document_matches_registry" => certificate.matches?(document))
@@ -21,6 +23,12 @@ class CertificateVerificationsController < ApplicationController
   end
 
   private
+
+  def parse_document
+    raise JSON::ParserError if request.content_length.to_i > MAX_DOCUMENT_BYTES
+
+    JSON.parse(request.raw_post).tap { |document| raise JSON::ParserError unless document.is_a?(Hash) }
+  end
 
   def summary(certificate)
     {

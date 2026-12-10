@@ -19,7 +19,7 @@ class LeadIngestion
 
     lead = build_lead(visit)
     lead.save!
-    VerificationRun.launch(lead)
+    Verification.launch(lead)
     lead
   rescue ActiveRecord::RecordNotUnique
     pixel.leads.find_by!(session_id: visit.session_id)

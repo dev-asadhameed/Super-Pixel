@@ -10,7 +10,7 @@ class Certificate < ApplicationRecord
       previous = run.lead.account.certificates.order(:id).last
       public_id = "cert_#{SecureRandom.hex(10)}"
       issued_at = Time.current
-      payload = JSON.parse(CertificatePayload.new(run, public_id: public_id, issued_at: issued_at, previous_digest: previous&.digest).to_h.to_json)
+      payload = CertificatePayload.new(run, public_id: public_id, issued_at: issued_at, previous_digest: previous&.digest).to_h.as_json
       digest = digest_of(payload)
 
       create!(

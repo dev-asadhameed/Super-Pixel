@@ -1,6 +1,6 @@
 require "test_helper"
 
-class VerificationRunTest < ActiveJob::TestCase
+class VerificationTest < ActiveJob::TestCase
   setup do
     @lead = leads(:acme_lead)
     @lead.update!(fixture_ref: "T-1")
@@ -17,7 +17,7 @@ class VerificationRunTest < ActiveJob::TestCase
   test "reserves the cost of every enabled layer before any check runs" do
     enable("anura", "dnc", "duplicate_detection")
 
-    run = VerificationRun.launch(@lead)
+    run = Verification.launch(@lead)
 
     assert run.running?
     assert_equal 4, run.credits_charged
@@ -29,7 +29,7 @@ class VerificationRunTest < ActiveJob::TestCase
   test "refunds layers that were not applicable or errored" do
     enable("anura", "voice", "dnc")
 
-    run = VerificationRun.launch(@lead)
+    run = Verification.launch(@lead)
     perform_enqueued_jobs
 
     run.reload
@@ -44,7 +44,7 @@ class VerificationRunTest < ActiveJob::TestCase
     enable("anura", "voice")
     @account.update!(credits_remaining: 6)
 
-    run = VerificationRun.launch(@lead)
+    run = Verification.launch(@lead)
 
     assert run.halted?
     assert_match "Out of credits", run.reasons.first
@@ -58,7 +58,7 @@ class VerificationRunTest < ActiveJob::TestCase
     enable("anura")
     @account.update!(status: :suspended)
 
-    assert VerificationRun.launch(@lead).halted?
+    assert Verification.launch(@lead).halted?
   end
 
   test "the ledger always explains the balance" do
@@ -67,7 +67,7 @@ class VerificationRunTest < ActiveJob::TestCase
 
     2.times do |index|
       lead = Lead.create!(pixel: @lead.pixel, email: "n#{index}@example.com", phone: "+1310555030#{index}", captured_at: Time.current, fixture_ref: "T-1")
-      VerificationRun.launch(lead)
+      Verification.launch(lead)
     end
     perform_enqueued_jobs
 

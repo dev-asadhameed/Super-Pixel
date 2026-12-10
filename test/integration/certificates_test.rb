@@ -6,7 +6,7 @@ class CertificatesTest < ActionDispatch::IntegrationTest
   setup do
     @lead = leads(:acme_lead)
     @lead.pixel.update!(enabled_modules: %w[duplicate_detection])
-    VerificationRun.launch(@lead)
+    Verification.launch(@lead)
     perform_enqueued_jobs
     @certificate = @lead.certificates.sole
   end
@@ -46,5 +46,12 @@ class CertificatesTest < ActionDispatch::IntegrationTest
     document["payload"]["verification"]["verdict"] = "accept"
     post certificate_verifications_path, params: document.to_json, headers: { "Content-Type" => "application/json" }
     assert_not response.parsed_body["document_matches_registry"]
+  end
+
+  test "a body that is not a certificate document is a bad request" do
+    ["[]", "\"cert_x\"", "{not json"].each do |body|
+      post certificate_verifications_path, params: body, headers: { "Content-Type" => "application/json" }
+      assert_response :bad_request
+    end
   end
 end
