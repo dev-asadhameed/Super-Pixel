@@ -3,6 +3,7 @@ class Lead < ApplicationRecord
   belongs_to :pixel
   belongs_to :visit, optional: true
   has_many :verification_runs, dependent: :destroy
+  has_many :certificates, dependent: :restrict_with_exception
 
   normalizes :email, with: ->(email) { email.strip.downcase }
   normalizes :phone, with: ->(phone) { phone.gsub(/[^\d+]/, "") }

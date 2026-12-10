@@ -2,6 +2,8 @@ Rails.application.routes.draw do
   resource :session, only: %i[new create destroy]
   resources :leads, only: %i[index show]
   resources :pixels, except: :destroy
+  resources :certificates, only: :show
+  resources :certificate_verifications, path: "verify", only: %i[show create]
   resource :policy, only: %i[edit update]
 
   scope "api/pixel", module: :api, as: :api do

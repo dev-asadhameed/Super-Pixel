@@ -7,6 +7,7 @@ class Account < ApplicationRecord
   has_many :verification_runs, through: :leads
   has_many :crm_records, dependent: :destroy
   has_many :credit_ledger_entries, dependent: :destroy
+  has_many :certificates, dependent: :restrict_with_exception
 
   enum :status, { active: "active", past_due: "past_due", suspended: "suspended" }, default: "active"
 

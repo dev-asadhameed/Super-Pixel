@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_10_130542) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_10_130827) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -30,6 +30,25 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_10_130542) do
     t.datetime "updated_at", null: false
     t.jsonb "consensus_overrides", default: {}, null: false
     t.index ["slug"], name: "index_accounts_on_slug", unique: true
+  end
+
+  create_table "certificates", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "lead_id", null: false
+    t.bigint "verification_run_id", null: false
+    t.string "public_id", null: false
+    t.jsonb "payload", null: false
+    t.string "digest", null: false
+    t.string "signature", null: false
+    t.string "previous_digest"
+    t.datetime "issued_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_certificates_on_account_id"
+    t.index ["digest"], name: "index_certificates_on_digest", unique: true
+    t.index ["lead_id"], name: "index_certificates_on_lead_id"
+    t.index ["public_id"], name: "index_certificates_on_public_id", unique: true
+    t.index ["verification_run_id"], name: "index_certificates_on_verification_run_id", unique: true
   end
 
   create_table "credit_ledger_entries", force: :cascade do |t|
@@ -181,6 +200,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_10_130542) do
     t.index ["pixel_id"], name: "index_visits_on_pixel_id"
   end
 
+  add_foreign_key "certificates", "accounts"
+  add_foreign_key "certificates", "leads"
+  add_foreign_key "certificates", "verification_runs"
   add_foreign_key "credit_ledger_entries", "accounts"
   add_foreign_key "credit_ledger_entries", "verification_runs"
   add_foreign_key "crm_records", "accounts"

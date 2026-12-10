@@ -2,6 +2,7 @@ class VerificationRun < ApplicationRecord
   belongs_to :lead
   has_many :layer_results, dependent: :destroy
   has_many :credit_ledger_entries, dependent: :nullify
+  has_one :certificate, dependent: :restrict_with_exception
 
   enum :status, { queued: "queued", running: "running", completed: "completed", halted: "halted" }, default: "queued"
   enum :verdict, { accept: "accept", review: "review", reject: "reject" }, prefix: true
@@ -73,5 +74,7 @@ class VerificationRun < ApplicationRecord
       credits_charged: credits_charged - refund,
       completed_at: Time.current
     )
+
+    Certificate.issue_for(self)
   end
 end

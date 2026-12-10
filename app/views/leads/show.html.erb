@@ -13,4 +13,7 @@
   <dt>TrustedForm</dt><dd><%= @lead.trusted_form_cert_url %></dd>
   <dt>Form dwell</dt><dd><%= @lead.form_dwell_ms %> ms</dd>
   <dt>Captured</dt><dd><%= l @lead.captured_at, format: :long %></dd>
+  <% if (certificate = @lead.certificates.order(:id).last) %>
+    <dt>Certificate</dt><dd><%= link_to certificate.public_id, certificate %></dd>
+  <% end %>
 </dl>

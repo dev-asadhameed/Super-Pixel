@@ -1,0 +1,24 @@
+<% content_for :title, @certificate.public_id %>
+<% verification = @certificate.payload["verification"] %>
+
+<p><%= link_to "← #{@certificate.lead.public_id}", @certificate.lead %></p>
+
+<div class="page-header">
+  <h1>Consent certificate</h1>
+  <%= link_to "Download JSON", certificate_path(@certificate, format: :json), class: "button" %>
+</div>
+
+<dl class="card details">
+  <dt>Certificate</dt><dd><code><%= @certificate.public_id %></code></dd>
+  <dt>Issued</dt><dd><%= l @certificate.issued_at, format: :long %></dd>
+  <dt>Verdict</dt><dd><%= verification["verdict"].upcase %> · score <%= verification["score"] %></dd>
+  <dt>Reasons</dt><dd><%= verification["reasons"].join("; ") %></dd>
+  <dt>TrustedForm</dt><dd><%= @certificate.payload.dig("consent", "trusted_form_cert_url") || "None" %></dd>
+  <dt>SHA-256</dt><dd><code><%= @certificate.digest %></code></dd>
+  <dt>Previous</dt><dd><code><%= @certificate.previous_digest || "First certificate for this account" %></code></dd>
+  <dt>Integrity</dt><dd><%= @certificate.valid_certificate? ? "Intact" : "Tampered" %></dd>
+  <dt>Public check</dt><dd><%= link_to certificate_verification_url(@certificate), certificate_verification_path(@certificate) %></dd>
+</dl>
+
+<h2>Evidence</h2>
+<pre class="card evidence"><%= JSON.pretty_generate(@certificate.payload) %></pre>
