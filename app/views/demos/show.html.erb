@@ -67,6 +67,7 @@
         cursor: pointer;
       }
       button:hover { filter: brightness(1.08); }
+      button:disabled { opacity: 0.55; cursor: default; filter: none; }
       .panel-title { display: flex; justify-content: space-between; align-items: baseline; }
       .panel-title h2 { font-size: 15px; margin: 0; }
       .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--skip); margin-right: 8px; }
@@ -237,7 +238,7 @@
       window.SuperPixel.onActivity(function (evt) {
         switch (evt.type) {
           case "session_started":
-            live.textContent = "session " + evt.session.session_id.slice(0, 14) + "…";
+            live.textContent = (finalEl.style.display === "block" ? "edited — submit again · " : "session ") + evt.session.session_id.slice(0, 14) + "…";
             dot.style.background = "var(--accent)";
             break;
           case "field":

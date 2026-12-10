@@ -4,7 +4,7 @@ class PixelsController < TenantController
   before_action :set_pixel, only: %i[show edit update]
 
   def index
-    @pixels = current_account.pixels.order(:created_at)
+    @pixels = paginate(current_account.pixels.order(:created_at))
   end
 
   def show

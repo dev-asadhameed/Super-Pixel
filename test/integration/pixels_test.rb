@@ -53,4 +53,17 @@ class PixelsTest < ActionDispatch::IntegrationTest
     assert_response :not_found
     assert_equal "globex.example", pixels(:globex_main).reload.name
   end
+
+  test "pixels are paged" do
+    sign_in_as users(:acme_admin)
+    55.times { |i| accounts(:acme).pixels.create!(name: "Pixel #{i}", allowed_domains: ["p#{i}.acme.example"], enabled_modules: ["anura"]) }
+
+    get pixels_path
+    assert_select "tbody tr", Page::SIZE
+    assert_select "a", text: "Next →"
+
+    get pixels_path(page: 2)
+    assert_select "tbody tr", 6
+    assert_select "a", text: "← Previous"
+  end
 end
