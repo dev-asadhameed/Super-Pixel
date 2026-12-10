@@ -16,12 +16,21 @@ class Account < ApplicationRecord
   validates :name, :plan, presence: true
   validates :credits_remaining, numericality: { greater_than_or_equal_to: 0 }
   validate :modules_are_known
+  validate :consensus_overrides_are_valid
 
   def module_enabled?(name)
     enabled_modules.include?(name.to_s)
   end
 
+  def consensus_policy
+    Consensus::Policy.for(self)
+  end
+
   private
+
+  def consensus_overrides_are_valid
+    Consensus::Policy.errors_for(consensus_overrides).each { |message| errors.add(:consensus_overrides, message) }
+  end
 
   def modules_are_known
     unknown = enabled_modules - MODULES

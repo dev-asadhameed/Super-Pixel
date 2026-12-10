@@ -1,0 +1,42 @@
+<% content_for :title, "Consensus policy" %>
+
+<h1>Consensus policy</h1>
+<p class="muted">Leave a field blank to use the platform default. A finding can be <code>hard_stop</code> or 0–100 points.</p>
+
+<%= form_with scope: :policy, url: policy_path, method: :patch do |form| %>
+  <div class="card stats">
+    <div>
+      <%= form.label :review_at, "Review at (points)" %>
+      <%= form.text_field :review_at, value: @overrides["review_at"], placeholder: @defaults[:review_at] %>
+    </div>
+    <div>
+      <%= form.label :reject_at, "Reject at (points)" %>
+      <%= form.text_field :reject_at, value: @overrides["reject_at"], placeholder: @defaults[:reject_at] %>
+    </div>
+    <div>
+      <%= form.label :on_layer_error, "When a layer errors" %>
+      <%= form.select :on_layer_error, Consensus::Policy::ERROR_MODES, include_blank: "Default (#{@defaults[:on_layer_error]})", selected: @overrides["on_layer_error"] %>
+    </div>
+  </div>
+
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Finding</th>
+        <th>Default</th>
+        <th>Your rule</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @defaults[:findings].each do |finding, rule| %>
+        <tr>
+          <td><%= t(finding, scope: :findings) %> <code><%= finding %></code></td>
+          <td><%= rule %></td>
+          <td><%= text_field_tag "policy[findings][#{finding}]", @overrides.dig("findings", finding.to_s), placeholder: rule %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <%= form.submit "Save policy", class: "button" %>
+<% end %>

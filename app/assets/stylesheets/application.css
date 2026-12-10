@@ -57,6 +57,12 @@ a { color: var(--primary); text-decoration: none; }
 .stats span { display: block; color: var(--muted); font-size: 13px; }
 .stats strong { font-size: 22px; }
 
+.muted { color: var(--muted); }
+
+form .table { margin-top: 16px; }
+
+select { padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; width: 100%; }
+
 label { display: block; margin: 12px 0 4px; font-size: 14px; }
 
 input[type="email"], input[type="password"], input[type="text"] {
