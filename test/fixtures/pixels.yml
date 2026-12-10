@@ -1,0 +1,13 @@
+acme_main:
+  account: acme
+  public_id: px_acme01
+  name: acme.example
+  allowed_domains: [acme.example]
+  enabled_modules: [anura, dnc]
+
+globex_main:
+  account: globex
+  public_id: px_glob01
+  name: globex.example
+  allowed_domains: [globex.example]
+  enabled_modules: [anura]
