@@ -1,31 +1,34 @@
-# Files in the config/locales directory are used for internationalization and
-# are automatically loaded by Rails. If you want to use locales other than
-# English, add the necessary files in this directory.
-#
-# To use the locales, use `I18n.t`:
-#
-#     I18n.t "hello"
-#
-# In views, this is aliased to just `t`:
-#
-#     <%= t("hello") %>
-#
-# To use a different locale, set it with `I18n.locale`:
-#
-#     I18n.locale = :es
-#
-# This would use the information in config/locales/es.yml.
-#
-# To learn more about the API, please read the Rails Internationalization guide
-# at https://guides.rubyonrails.org/i18n.html.
-#
-# Be aware that YAML interprets the following case-insensitive strings as
-# booleans: `true`, `false`, `on`, `off`, `yes`, `no`. Therefore, these strings
-# must be quoted to be interpreted as strings. For example:
-#
-#     en:
-#       "yes": yup
-#       enabled: "ON"
-
 en:
-  hello: "Hello world"
+  findings:
+    litigator: Confirmed serial TCPA litigator
+    dnc_listed: Number is on a Do-Not-Call registry
+    internal_dnc: Number is on the buyer's internal DNC list
+    consent_missing: No TrustedForm consent certificate
+    consent_mismatch: Consent certificate does not match the lead
+    consent_expired: Consent certificate has expired
+    exact_duplicate: Already in the buyer's CRM (same phone and email)
+    voice_reused: Voiceprint reused across other leads (voice actor)
+    voice_synthetic: Synthetic or AI-generated voice
+    anura_bad: Bot or automated traffic
+    anura_fraud_farm: Human fraud-farm traffic
+    anura_suspect: Suspicious traffic
+    tor: Submitted through a Tor exit node
+    vpn: Submitted through a VPN
+    proxy: Submitted through a proxy
+    ip_switch: Site-visit IP differs from submit IP
+    datacenter_ip: Datacenter IP address
+    consent_page_mismatch: Consent captured on a different page
+    consent_language_missing: Consent language not present
+    suspected_litigator: Possible TCPA litigator (not confirmed)
+    callback_window_closed: Callback window is closed
+    phone_invalid: Most phone providers say the number is invalid
+    phone_disagreement: Phone providers disagree on validity
+    phone_voip: Phone is a VoIP line
+    email_undeliverable: Email providers agree it is undeliverable
+    email_disposable: Disposable email address
+    email_disagreement: Email providers disagree on deliverability
+    identity_unresolved: Neither enrichment source could find this person
+    identity_mismatch: Enriched identity does not match the lead
+    enrichment_disagreement: Enrichment sources disagree on identity
+    single_source_identity: Identity confirmed by one source only
+    possible_duplicate: Possible duplicate in the buyer's CRM
