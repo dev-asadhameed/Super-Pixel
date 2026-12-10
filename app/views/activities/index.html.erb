@@ -4,3 +4,5 @@
 <p class="muted">What the pixel and the engine did for this account, newest first.</p>
 
 <%= render "timeline", events: @events, show_lead: true %>
+
+<%= pagination(@events) %>

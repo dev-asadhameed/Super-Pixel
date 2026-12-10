@@ -1,6 +1,6 @@
 class LeadsController < TenantController
   def index
-    @leads = LeadFilter.new(current_account, params.permit(:q, :outcome, :pixel)).leads.limit(PAGE_SIZE)
+    @leads = paginate(LeadFilter.new(current_account, params.permit(:q, :outcome, :pixel)).leads)
   end
 
   def show

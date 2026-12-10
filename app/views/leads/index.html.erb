@@ -42,3 +42,5 @@
 <% if @leads.empty? %>
   <p class="muted">No leads match these filters.</p>
 <% end %>
+
+<%= pagination(@leads) %>

@@ -1,5 +1,9 @@
 class TenantController < ApplicationController
-  PAGE_SIZE = 200
-
   allow_roles :account_admin, :member
+
+  private
+
+  def paginate(scope)
+    Page.new(scope, params[:page])
+  end
 end

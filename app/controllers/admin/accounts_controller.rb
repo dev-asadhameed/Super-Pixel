@@ -8,7 +8,7 @@ module Admin
     def show
       @account = Account.find_by!(slug: params[:id])
       @health = AccountHealth.new(@account)
-      @entries = @account.credit_ledger_entries.includes(verification_run: :lead).order(id: :desc).limit(50)
+      @entries = Page.new(@account.credit_ledger_entries.includes(verification_run: :lead).order(id: :desc), params[:page])
     end
   end
 end

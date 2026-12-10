@@ -21,6 +21,21 @@ class CrmTest < ActionDispatch::IntegrationTest
     css_select("tbody td:first-child a").map(&:text)
   end
 
+  test "leads are paged with next and previous links" do
+    55.times { |i| Lead.create!(pixel: pixels(:acme_main), email: "bulk#{i}@example.com", phone: "+1310555#{1000 + i}", captured_at: i.minutes.ago) }
+
+    get leads_path
+    assert_response :success
+    assert_select "tbody tr", Page::SIZE
+    assert_select "a", text: "Next →"
+    assert_select "a", text: "← Previous", count: 0
+
+    get leads_path(page: 2)
+    assert_select "tbody tr", 7
+    assert_select "a", text: "← Previous"
+    assert_select "a", text: "Next →", count: 0
+  end
+
   test "searches by name, email, phone or lead id" do
     get leads_path(q: "rex@")
     assert_equal [@rejected.public_id], listed_ids
