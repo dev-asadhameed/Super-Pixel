@@ -11,6 +11,7 @@ module Layers
     end
 
     def call
+      simulate_latency
       evaluate
     rescue ProviderUnavailable => error
       result(:errored, [], { "error" => error.message })
@@ -24,6 +25,11 @@ module Layers
 
     def evaluate
       raise NotImplementedError
+    end
+
+    def simulate_latency
+      latency = Rails.configuration.x.provider_latency.presence
+      sleep(rand(latency)) if latency
     end
 
     def payload

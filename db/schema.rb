@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_10_130827) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_10_131537) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -30,6 +30,18 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_10_130827) do
     t.datetime "updated_at", null: false
     t.jsonb "consensus_overrides", default: {}, null: false
     t.index ["slug"], name: "index_accounts_on_slug", unique: true
+  end
+
+  create_table "activity_events", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "lead_id"
+    t.string "kind", null: false
+    t.jsonb "data", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "created_at"], name: "index_activity_events_on_account_id_and_created_at"
+    t.index ["account_id"], name: "index_activity_events_on_account_id"
+    t.index ["lead_id", "id"], name: "index_activity_events_on_lead_id_and_id"
   end
 
   create_table "certificates", force: :cascade do |t|
@@ -200,6 +212,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_10_130827) do
     t.index ["pixel_id"], name: "index_visits_on_pixel_id"
   end
 
+  add_foreign_key "activity_events", "accounts"
+  add_foreign_key "activity_events", "leads"
   add_foreign_key "certificates", "accounts"
   add_foreign_key "certificates", "leads"
   add_foreign_key "certificates", "verification_runs"

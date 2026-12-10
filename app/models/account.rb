@@ -8,6 +8,7 @@ class Account < ApplicationRecord
   has_many :crm_records, dependent: :destroy
   has_many :credit_ledger_entries, dependent: :destroy
   has_many :certificates, dependent: :restrict_with_exception
+  has_many :activity_events, dependent: :delete_all
 
   enum :status, { active: "active", past_due: "past_due", suspended: "suspended" }, default: "active"
 

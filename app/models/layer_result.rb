@@ -25,6 +25,20 @@ class LayerResult < ApplicationRecord
       completed_at: Time.current,
       **assessment.to_h.slice(:outcome, :points, :reason)
     )
+    announce
+  end
+
+  def announce
+    lead = verification_run.lead
+    ActivityEvent.log("layer_result", account: lead.account, lead: lead, layer: layer, state: state, verdict: badge, detail: reason, points: points)
+  end
+
+  def badge
+    return "skip" if not_enabled? || not_applicable?
+    return "warn" if errored? || outcome_soft_flag?
+    return "fail" if outcome_hard_stop?
+
+    "pass"
   end
 
   def record_error!(message)

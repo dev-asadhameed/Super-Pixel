@@ -62,7 +62,7 @@ ActiveRecord::Base.transaction do
 
     account.pixels.find_or_initialize_by(public_id: data["pixel_id"]).update!(
       name: host,
-      allowed_domains: [host],
+      allowed_domains: [host, "localhost", "127.0.0.1"],
       enabled_modules: account.enabled_modules
     )
   end

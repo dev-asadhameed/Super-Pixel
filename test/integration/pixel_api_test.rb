@@ -114,6 +114,49 @@ class PixelApiTest < ActionDispatch::IntegrationTest
     assert_equal "hard_stop", run.layer_results.find_by!(layer: "duplicate_detection").outcome
   end
 
+  test "the activity stream replays every layer and ends with the final verdict" do
+    start_visit
+    submit_lead
+    activity_url = response.parsed_body["activity_url"]
+    perform_enqueued_jobs
+
+    get activity_url
+
+    assert_response :success
+    assert_equal "text/event-stream", response.media_type
+    kinds = response.body.scan(/^event: (\w+)/).flatten
+    assert_equal %w[lead_received run_started], kinds.first(2)
+    assert_equal "final_verdict", kinds.last
+    assert_equal Account::MODULES.size, kinds.count("layer_result")
+    assert_match(/"verdict":"skip"/, response.body)
+  end
+
+  test "the stream resumes after the last event the browser saw" do
+    start_visit
+    submit_lead
+    activity_url = response.parsed_body["activity_url"]
+    perform_enqueued_jobs
+    lead = Lead.find_by!(public_id: response.parsed_body["lead_id"])
+    last_seen = lead.activity_events.order(:id).second_to_last
+
+    get activity_url, headers: { "Last-Event-ID" => last_seen.id.to_s }
+
+    assert_equal ["final_verdict"], response.body.scan(/^event: (\w+)/).flatten
+  end
+
+  test "the stream needs a valid token for that lead" do
+    start_visit
+    submit_lead
+    lead_id = response.parsed_body["lead_id"]
+
+    get api_lead_activity_path(lead_id, token: "forged")
+    assert_response :not_found
+
+    other = leads(:globex_lead)
+    get api_lead_activity_path(lead_id, token: other.activity_token)
+    assert_response :not_found
+  end
+
   test "a lead without consent is rejected" do
     pixels(:acme_main).update!(enabled_modules: %w[anura dnc trustedform])
     start_visit

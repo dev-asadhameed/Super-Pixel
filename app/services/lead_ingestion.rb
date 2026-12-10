@@ -19,6 +19,7 @@ class LeadIngestion
 
     lead = build_lead(visit)
     lead.save!
+    ActivityEvent.log("lead_received", account: lead.account, lead: lead, pixel_id: pixel.public_id, form_dwell_ms: lead.form_dwell_ms)
     Verification.launch(lead)
     lead
   rescue ActiveRecord::RecordNotUnique

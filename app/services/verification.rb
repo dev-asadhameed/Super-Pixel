@@ -41,8 +41,15 @@ class Verification
       run.update!(status: :running, started_at: Time.current, credits_charged: cost)
 
       Layers::NAMES.each do |layer|
-        run.layer_results.create!(layer: layer, state: enabled.include?(layer) ? :pending : :not_enabled)
+        if enabled.include?(layer)
+          run.layer_results.create!(layer: layer)
+        else
+          run.layer_results.create!(layer: layer, state: :not_enabled, reason: "Not enabled for this account")
+        end
       end
+
+      ActivityEvent.log("run_started", account: lead.account, lead: lead, layers: enabled, credits: cost)
+      run.layer_results.not_enabled.each(&:announce)
     end
 
     run.layer_results.pending.each { |layer_result| LayerCheckJob.perform_later(layer_result) }
@@ -51,6 +58,7 @@ class Verification
 
   def halt(reason)
     run.update!(status: :halted, reasons: [reason], completed_at: Time.current)
+    ActivityEvent.log("run_halted", account: lead.account, lead: lead, verdict: "HALTED", reasons: run.reasons)
   end
 
   def finalize
@@ -76,6 +84,17 @@ class Verification
       completed_at: Time.current
     )
 
-    Certificate.issue_for(run)
+    certificate = Certificate.issue_for(run)
+
+    ActivityEvent.log(
+      "final_verdict",
+      account: lead.account,
+      lead: lead,
+      verdict: run.verdict.upcase,
+      score: run.score,
+      reasons: run.reasons,
+      credits: run.credits_charged,
+      certificate_id: certificate.public_id
+    )
   end
 end

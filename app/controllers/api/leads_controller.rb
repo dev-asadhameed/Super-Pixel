@@ -16,7 +16,10 @@ module Api
         user_agent: request.user_agent
       ).call
 
-      render json: { lead_id: lead.public_id }, status: lead.previously_new_record? ? :created : :ok
+      render json: {
+        lead_id: lead.public_id,
+        activity_url: api_lead_activity_url(lead, token: lead.activity_token)
+      }, status: lead.previously_new_record? ? :created : :ok
     rescue LeadIngestion::UnknownSession
       render json: { error: "Unknown session; the pixel must record a visit first" }, status: :unprocessable_entity
     rescue ActiveRecord::RecordInvalid => error

@@ -4,6 +4,7 @@ class Lead < ApplicationRecord
   belongs_to :visit, optional: true
   has_many :verification_runs, dependent: :destroy
   has_many :certificates, dependent: :restrict_with_exception
+  has_many :activity_events, dependent: :delete_all
 
   normalizes :email, with: ->(email) { email.strip.downcase }
   normalizes :phone, with: ->(phone) { phone.gsub(/[^\d+]/, "") }
@@ -22,6 +23,10 @@ class Lead < ApplicationRecord
 
   def to_param
     public_id
+  end
+
+  def activity_token
+    signed_id(purpose: :activity, expires_in: 30.minutes)
   end
 
   def full_name
