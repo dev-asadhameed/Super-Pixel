@@ -1,0 +1,16 @@
+<% content_for :title, "Verify #{@certificate.public_id}" %>
+
+<section class="card narrow">
+  <h1><%= @certificate.valid_certificate? ? "Certificate is valid" : "Certificate has been tampered with" %></h1>
+
+  <dl class="details">
+    <dt>Certificate</dt><dd><code><%= @certificate.public_id %></code></dd>
+    <dt>Issued</dt><dd><%= l @certificate.issued_at, format: :long %></dd>
+    <dt>Verdict</dt><dd><%= @certificate.payload.dig("verification", "verdict").upcase %></dd>
+    <% @certificate.checks.each do |check, passed| %>
+      <dt><%= check.humanize %></dt><dd><%= passed ? "Yes" : "No" %></dd>
+    <% end %>
+  </dl>
+
+  <p class="muted">SHA-256 <code><%= @certificate.digest %></code></p>
+</section>

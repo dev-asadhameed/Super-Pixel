@@ -1,0 +1,26 @@
+root:
+  name: Platform Operator
+  email_address: root@example.com
+  password_digest: <%= BCrypt::Password.create("password") %>
+  role: super_admin
+
+acme_admin:
+  account: acme
+  name: Acme Admin
+  email_address: admin@acme.example
+  password_digest: <%= BCrypt::Password.create("password") %>
+  role: account_admin
+
+acme_member:
+  account: acme
+  name: Acme Member
+  email_address: member@acme.example
+  password_digest: <%= BCrypt::Password.create("password") %>
+  role: member
+
+globex_admin:
+  account: globex
+  name: Globex Admin
+  email_address: admin@globex.example
+  password_digest: <%= BCrypt::Password.create("password") %>
+  role: account_admin

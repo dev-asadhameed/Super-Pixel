@@ -1,0 +1,37 @@
+shared:
+  review_at: 30
+  reject_at: 60
+  on_layer_error: review
+  findings:
+    litigator: hard_stop
+    dnc_listed: hard_stop
+    internal_dnc: hard_stop
+    consent_missing: hard_stop
+    consent_mismatch: hard_stop
+    consent_expired: hard_stop
+    exact_duplicate: hard_stop
+    voice_reused: hard_stop
+    voice_synthetic: hard_stop
+    anura_bad: hard_stop
+    anura_fraud_farm: 45
+    anura_suspect: 30
+    tor: 40
+    vpn: 25
+    proxy: 25
+    ip_switch: 20
+    datacenter_ip: 15
+    consent_page_mismatch: 40
+    consent_language_missing: 40
+    suspected_litigator: 30
+    callback_window_closed: 20
+    phone_invalid: 45
+    phone_disagreement: 25
+    phone_voip: 15
+    email_undeliverable: 35
+    email_disposable: 30
+    email_disagreement: 15
+    identity_unresolved: 30
+    identity_mismatch: 30
+    enrichment_disagreement: 20
+    single_source_identity: 10
+    possible_duplicate: 20

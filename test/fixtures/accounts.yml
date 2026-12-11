@@ -1,0 +1,17 @@
+acme:
+  slug: acct_acme
+  name: Acme Leads
+  plan: growth
+  status: active
+  monthly_credit_allowance: 1000
+  credits_remaining: 500
+  enabled_modules: [anura, trustedform, dnc, duplicate_detection]
+
+globex:
+  slug: acct_globex
+  name: Globex Marketing
+  plan: starter
+  status: active
+  monthly_credit_allowance: 1000
+  credits_remaining: 500
+  enabled_modules: [anura, dnc]

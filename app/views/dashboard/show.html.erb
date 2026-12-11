@@ -1,0 +1,20 @@
+<% content_for :title, "Dashboard" %>
+
+<h1><%= @account.name %></h1>
+
+<div class="stats">
+  <div class="card"><span>Plan</span><strong><%= @account.plan.humanize %></strong></div>
+  <div class="card"><span>Status</span><strong><%= @account.status.humanize %></strong></div>
+  <div class="card"><span>Credits remaining</span><strong><%= number_with_delimiter(@account.credits_remaining) %></strong></div>
+  <div class="card"><span>Leads</span><strong><%= @account.leads.count %></strong></div>
+</div>
+
+<h2>Verdicts</h2>
+<div class="stats">
+  <% Lead::OUTCOMES.each do |outcome| %>
+    <div class="card">
+      <span><%= outcome.humanize %></span>
+      <strong><%= link_to @account.leads.with_outcome(outcome).count, leads_path(outcome: outcome) %></strong>
+    </div>
+  <% end %>
+</div>

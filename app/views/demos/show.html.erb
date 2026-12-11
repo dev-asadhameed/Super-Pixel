@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Free Quote · <%= @pixel.name %> (Super Pixel demo)</title>
+
+    <script src="/super-pixel.js" data-pixel-id="<%= @pixel.public_id %>" data-endpoint="<%= request.base_url %>/api/pixel"></script>
+
+    <style>
+      :root {
+        --bg: #0b1220;
+        --card: #121b2e;
+        --line: #22304a;
+        --ink: #e8eefc;
+        --muted: #93a4c4;
+        --accent: #3b82f6;
+        --pass: #22c55e;
+        --warn: #f59e0b;
+        --fail: #ef4444;
+        --skip: #64748b;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      .wrap {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 32px 20px 64px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+      }
+      @media (max-width: 820px) { .wrap { grid-template-columns: 1fr; } }
+      header, .samples { grid-column: 1 / -1; }
+      h1 { margin: 0 0 6px; font-size: 26px; }
+      .sub { color: var(--muted); margin: 0; }
+      .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+      label { display: block; font-size: 13px; color: var(--muted); margin: 14px 0 6px; }
+      input {
+        width: 100%;
+        padding: 11px 12px;
+        border-radius: 9px;
+        border: 1px solid var(--line);
+        background: #0e1728;
+        color: var(--ink);
+        font-size: 15px;
+      }
+      input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+      .consent { display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; }
+      .consent input { width: auto; margin-top: 3px; }
+      .consent small { color: var(--muted); }
+      button {
+        margin-top: 18px;
+        width: 100%;
+        padding: 13px;
+        border: 0;
+        border-radius: 10px;
+        background: var(--accent);
+        color: #fff;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:hover { filter: brightness(1.08); }
+      button:disabled { opacity: 0.55; cursor: default; filter: none; }
+      .panel-title { display: flex; justify-content: space-between; align-items: baseline; }
+      .panel-title h2 { font-size: 15px; margin: 0; }
+      .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--skip); margin-right: 8px; }
+      .live { font-size: 12px; color: var(--muted); }
+      .live b { color: var(--pass); }
+      .feed { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; max-height: 460px; overflow: auto; }
+      .row {
+        display: grid;
+        grid-template-columns: 20px 150px 1fr auto;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 10px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: #0e1728;
+        animation: pop 0.18s ease;
+      }
+      @keyframes pop { from { opacity: 0; transform: translateY(4px); } }
+      .row .layer { font-weight: 600; font-size: 13px; }
+      .row .detail { color: var(--muted); font-size: 12.5px; }
+      .badge { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; text-transform: uppercase; letter-spacing: .04em; }
+      .b-pass { background: rgba(34,197,94,.15); color: var(--pass); }
+      .b-warn { background: rgba(245,158,11,.15); color: var(--warn); }
+      .b-fail { background: rgba(239,68,68,.15); color: var(--fail); }
+      .b-skip { background: rgba(100,116,139,.18); color: var(--skip); }
+      .b-info { background: rgba(59,130,246,.15); color: var(--accent); }
+      .final { margin-top: 14px; padding: 14px; border-radius: 11px; display: none; }
+      .final strong { display: block; text-align: center; font-size: 18px; letter-spacing: .03em; }
+      .final ul { margin: 10px 0 0; padding-left: 18px; font-size: 13px; }
+      .final small { display: block; margin-top: 8px; color: var(--muted); }
+      .empty { color: var(--muted); font-size: 13px; padding: 20px; text-align: center; }
+      code { background: #0e1728; padding: 1px 6px; border-radius: 5px; border: 1px solid var(--line); font-size: 12px; }
+      .samples table { width: 100%; border-collapse: collapse; font-size: 13px; }
+      .samples td { padding: 6px 8px; border-top: 1px solid var(--line); color: var(--muted); }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <h1>Get your free quote</h1>
+        <p class="sub">
+          Demo funnel for <strong><%= @pixel.account.name %></strong>. The <code>super-pixel.js</code> tag
+          (pixel <code><%= @pixel.public_id %></code>) is watching this form. Submit it and every detection
+          layer reports live from the Rails backend.
+        </p>
+      </header>
+
+      <form class="card" data-pixel-form data-pixel-demo>
+        <label for="first_name">First name</label>
+        <input id="first_name" name="first_name" autocomplete="given-name" />
+
+        <label for="last_name">Last name</label>
+        <input id="last_name" name="last_name" autocomplete="family-name" />
+
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" />
+
+        <label for="phone">Phone</label>
+        <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+1 555 555 0142" />
+
+        <label class="consent">
+          <input type="checkbox" name="consent" />
+          <small>
+            By checking this box I agree to be contacted by phone/SMS at the number
+            provided, including by automated means.
+          </small>
+        </label>
+
+        <button type="submit">Get my quote</button>
+      </form>
+
+      <div class="card">
+        <div class="panel-title">
+          <h2><span class="dot" id="dot"></span>Super Pixel — live activity</h2>
+          <span class="live" id="live">idle</span>
+        </div>
+        <div class="feed" id="feed">
+          <div class="empty" id="empty">
+            Waiting for pixel events… interact with the form to see field capture,
+            then submit to run the detection layers.
+          </div>
+        </div>
+        <div class="final" id="final"></div>
+      </div>
+
+      <% if @samples.any? %>
+      <div class="card samples">
+        <h2>Try a scenario</h2>
+        <p class="sub">Use the phone or email of a seeded lead and the mock providers replay that lead's responses. Anything else replays a clean lead. Leave consent unticked to see a consent failure.</p>
+        <table>
+          <% @samples.each do |lead| %>
+            <tr>
+              <td><%= lead.public_id %></td>
+              <td><%= lead.full_name %></td>
+              <td><%= lead.phone %></td>
+              <td><%= lead.email %></td>
+            </tr>
+          <% end %>
+        </table>
+      </div>
+      <% end %>
+    </div>
+
+    <script>
+      var feed = document.getElementById("feed");
+      var empty = document.getElementById("empty");
+      var live = document.getElementById("live");
+      var dot = document.getElementById("dot");
+      var finalEl = document.getElementById("final");
+
+      var LABELS = {
+        vpn_proxy: "VPN / Proxy",
+        anura: "Anura",
+        trustedform: "TrustedForm",
+        blacklist_alliance: "Litigator",
+        dnc: "DNC / Callback",
+        phone_validation: "Phone consensus",
+        email_validation: "Email consensus",
+        enrichment: "Enrichment",
+        duplicate_detection: "Duplicate",
+        voice: "Voice AI",
+        consensus: "Consensus"
+      };
+
+      var COLORS = { ACCEPT: "pass", REVIEW: "warn", REJECT: "fail", HALTED: "skip" };
+
+      function element(tag, className, text) {
+        var node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+      }
+
+      function addRow(layerKey, verdict, detail) {
+        if (empty) { empty.remove(); empty = null; }
+        var row = element("div", "row");
+        var marker = element("span", "dot");
+        marker.style.background = "var(--" + (verdict === "info" ? "accent" : verdict) + ")";
+        row.appendChild(marker);
+        row.appendChild(element("span", "layer", LABELS[layerKey] || layerKey));
+        row.appendChild(element("span", "detail", detail || ""));
+        row.appendChild(element("span", "badge b-" + verdict, verdict));
+        feed.appendChild(row);
+        feed.scrollTop = feed.scrollHeight;
+      }
+
+      function showVerdict(evt) {
+        var color = COLORS[evt.verdict] || "skip";
+        finalEl.innerHTML = "";
+        finalEl.style.display = "block";
+        finalEl.style.background = "var(--card)";
+        finalEl.style.border = "1px solid var(--" + color + ")";
+        finalEl.style.color = "var(--" + color + ")";
+        finalEl.appendChild(element("strong", null, evt.verdict + (evt.score !== undefined ? "  ·  " + evt.score + " points" : "")));
+
+        var list = element("ul");
+        (evt.reasons || []).forEach(function (reason) { list.appendChild(element("li", null, reason)); });
+        finalEl.appendChild(list);
+
+        if (evt.certificate_id) {
+          finalEl.appendChild(element("small", null, "Certificate " + evt.certificate_id + " · " + evt.credits + " credits charged"));
+        }
+
+        live.textContent = "done";
+        dot.style.background = "var(--" + color + ")";
+      }
+
+      window.SuperPixel.onActivity(function (evt) {
+        switch (evt.type) {
+          case "session_started":
+            live.textContent = (finalEl.style.display === "block" ? "edited — submit again · " : "session ") + evt.session.session_id.slice(0, 14) + "…";
+            dot.style.background = "var(--accent)";
+            break;
+          case "field":
+            live.innerHTML = "";
+            live.appendChild(document.createTextNode("capturing: "));
+            live.appendChild(element("b", null, evt.interaction.name));
+            live.appendChild(document.createTextNode(" (" + evt.interaction.action + ")"));
+            dot.style.background = "var(--warn)";
+            break;
+          case "submitted":
+            feed.innerHTML = "";
+            finalEl.style.display = "none";
+            addRow("consensus", "info", "Lead submitted — sending to the pixel endpoint…");
+            live.innerHTML = "<b>verifying…</b>";
+            break;
+          case "layer_result":
+            addRow(evt.layer, evt.verdict, evt.detail);
+            break;
+          case "info":
+            addRow("consensus", "info", evt.message);
+            break;
+          case "final_verdict":
+            showVerdict(evt);
+            break;
+        }
+      });
+    </script>
+  </body>
+</html>

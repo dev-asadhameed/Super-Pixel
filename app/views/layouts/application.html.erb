@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "Super Pixel" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= stylesheet_link_tag :app %>
+  </head>
+
+  <body>
+    <% if authenticated? %>
+      <header class="topbar">
+        <nav class="nav">
+          <%= link_to "Super Pixel", root_path, class: "brand" %>
+          <% if current_user.super_admin? %>
+            <%= link_to "Overview", admin_accounts_path %>
+            <%= link_to "Demo pages", demos_path %>
+          <% else %>
+            <%= link_to "Dashboard", root_path %>
+            <%= link_to "Leads", leads_path %>
+            <%= link_to "Activity", activities_path %>
+            <%= link_to "Pixels", pixels_path %>
+            <%= link_to "Policy", edit_policy_path if current_user.account_admin? %>
+          <% end %>
+        </nav>
+        <div class="topbar-user">
+          <span><%= current_user.name %> · <%= current_user.account&.name || "Platform" %> · <%= current_user.role.humanize %></span>
+          <%= button_to "Sign out", session_path, method: :delete, class: "button-link" %>
+        </div>
+      </header>
+    <% end %>
+
+    <main class="container">
+      <% flash.each do |type, message| %>
+        <p class="flash flash-<%= type %>"><%= message %></p>
+      <% end %>
+
+      <%= yield %>
+    </main>
+  </body>
+</html>

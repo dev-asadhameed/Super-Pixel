@@ -1,0 +1,19 @@
+acme_lead:
+  account: acme
+  pixel: acme_main
+  public_id: L-ACME0001
+  first_name: Alice
+  last_name: Acme
+  email: alice@example.com
+  phone: "+13105550101"
+  captured_at: <%= 1.hour.ago.to_fs(:db) %>
+
+globex_lead:
+  account: globex
+  pixel: globex_main
+  public_id: L-GLOB0001
+  first_name: Gary
+  last_name: Globex
+  email: gary@example.com
+  phone: "+13105550202"
+  captured_at: <%= 1.hour.ago.to_fs(:db) %>

@@ -1,5 +1,9 @@
 # Super Pixel — Take-Home Assignment
 
+> **Solution:** the Rails app lives in this repo. Run `bin/setup`, then open
+> http://localhost:3000/demo. Design, decisions and trade-offs are in
+> **[`SOLUTION.md`](SOLUTION.md)**.
+
 This repository is a **take-home coding assignment** for a mid-to-senior
 full-stack Ruby on Rails engineer. It contains the brief, the mock data you'll
 build against, and a demoable landing page + pixel snippet. It does **not**

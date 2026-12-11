@@ -1,0 +1,19 @@
+<% content_for :title, @pixel.name %>
+
+<p><%= link_to "← Pixels", pixels_path %></p>
+
+<div class="page-header">
+  <h1><%= @pixel.name %></h1>
+  <%= link_to "Edit", edit_pixel_path(@pixel), class: "button" if current_user.account_admin? %>
+</div>
+
+<dl class="card details">
+  <dt>Pixel ID</dt><dd><code><%= @pixel.public_id %></code></dd>
+  <dt>Status</dt><dd><%= @pixel.active? ? "Active" : "Paused" %></dd>
+  <dt>Allowed domains</dt><dd><%= @pixel.allowed_domains.join(", ") %></dd>
+  <dt>Layers</dt><dd><%= @pixel.active_modules.map(&:humanize).join(", ") %></dd>
+</dl>
+
+<h2>Snippet</h2>
+<p class="muted">Paste this into the <code>&lt;head&gt;</code> of your landing page.</p>
+<textarea class="snippet" readonly rows="3"><%= pixel_snippet(@pixel) %></textarea>

@@ -1,0 +1,23 @@
+<% content_for :title, "Demo landing pages" %>
+
+<h1>Demo landing pages</h1>
+<p class="muted">Each page embeds the real pixel snippet for one account and streams live results from this app.</p>
+
+<table class="table">
+  <thead>
+    <tr>
+      <th>Pixel</th>
+      <th>Account</th>
+      <th>Layers</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @pixels.each do |pixel| %>
+      <tr>
+        <td><%= link_to pixel.name, demo_path(pixel) %> <code><%= pixel.public_id %></code></td>
+        <td><%= pixel.account.name %></td>
+        <td><%= pixel.active_modules.size %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

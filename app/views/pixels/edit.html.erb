@@ -1,0 +1,6 @@
+<% content_for :title, "Edit #{@pixel.name}" %>
+
+<p><%= link_to "← #{@pixel.name}", @pixel %></p>
+<h1>Edit pixel</h1>
+
+<%= render "form", pixel: @pixel %>

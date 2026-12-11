@@ -1,0 +1,22 @@
+<%= form_with model: pixel, class: "card" do |form| %>
+  <% if pixel.errors.any? %>
+    <p class="flash flash-alert"><%= pixel.errors.full_messages.to_sentence %></p>
+  <% end %>
+
+  <%= form.label :name %>
+  <%= form.text_field :name, required: true %>
+
+  <%= form.label :allowed_domains, "Allowed domains (one per line)" %>
+  <%= form.text_area :allowed_domains, value: pixel.allowed_domains.join("\n"), rows: 3 %>
+
+  <fieldset class="checkboxes">
+    <legend>Detection layers</legend>
+    <%= form.collection_check_boxes :enabled_modules, current_account.enabled_modules, :to_s, :humanize do |box| %>
+      <label><%= box.check_box %> <%= box.text %></label>
+    <% end %>
+  </fieldset>
+
+  <label><%= form.check_box :active %> Active</label>
+
+  <%= form.submit class: "button" %>
+<% end %>

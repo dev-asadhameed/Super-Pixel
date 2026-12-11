@@ -1,0 +1,33 @@
+<% content_for :title, "Pixels" %>
+
+<div class="page-header">
+  <h1>Pixels</h1>
+  <%= link_to "New pixel", new_pixel_path, class: "button" if current_user.account_admin? %>
+</div>
+
+<table class="table">
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Pixel ID</th>
+      <th>Allowed domains</th>
+      <th>Layers</th>
+      <th>Leads</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @pixels.each do |pixel| %>
+      <tr>
+        <td><%= link_to pixel.name, pixel %></td>
+        <td><code><%= pixel.public_id %></code></td>
+        <td><%= pixel.allowed_domains.join(", ") %></td>
+        <td><%= pixel.active_modules.size %></td>
+        <td><%= pixel.leads.size %></td>
+        <td><%= pixel.active? ? "Active" : "Paused" %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<%= pagination(@pixels) %>

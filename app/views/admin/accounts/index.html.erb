@@ -1,0 +1,48 @@
+<% content_for :title, "Platform overview" %>
+
+<h1>Platform overview</h1>
+
+<div class="stats">
+  <div class="card"><span>Accounts</span><strong><%= @healths.size %></strong></div>
+  <div class="card"><span>At risk</span><strong><%= @healths.count { |health| health.level != "ok" } %></strong></div>
+  <div class="card"><span>Credits outstanding</span><strong><%= number_with_delimiter(@healths.sum(&:credits_remaining)) %></strong></div>
+  <div class="card"><span>Checks today</span><strong><%= @runs_today.count %></strong></div>
+</div>
+
+<h2>Accounts</h2>
+<table class="table">
+  <thead>
+    <tr>
+      <th>Account</th>
+      <th>Plan</th>
+      <th>Status</th>
+      <th>Used this cycle</th>
+      <th>Remaining</th>
+      <th>Burn / day</th>
+      <th>Days left</th>
+      <th>Alerts</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @healths.each do |health| %>
+      <tr class="health-<%= health.level %>">
+        <td><%= link_to health.name, admin_account_path(health.account) %></td>
+        <td><%= health.plan.humanize %></td>
+        <td><%= health.status.humanize %></td>
+        <td><%= number_with_delimiter(health.credits_used) %> / <%= number_with_delimiter(health.monthly_credit_allowance) %> (<%= health.usage_percent %>%)</td>
+        <td><%= number_with_delimiter(health.credits_remaining) %></td>
+        <td><%= number_with_delimiter(health.daily_burn) %></td>
+        <td><%= health.days_left || "—" %></td>
+        <td>
+          <%= health_badge(health) %>
+          <%= health.alerts.join(" · ") %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<p class="muted">
+  Burn rate is the higher of the billing baseline and the last 7 days of ledger usage.
+  Warning under <%= Credits.config[:warning_days] %> days of credit, critical under <%= Credits.config[:critical_days] %> day or when a full check is no longer affordable.
+</p>
